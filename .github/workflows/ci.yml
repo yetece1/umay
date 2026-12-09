@@ -155,6 +155,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # umay-vault depends on umay-sys, which links libdbus (Secret Service).
+      - run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
       - run: cargo +nightly miri test -p umay-crypto -p umay-vault --locked --no-fail-fast
         env:
