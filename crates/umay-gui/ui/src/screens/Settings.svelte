@@ -561,8 +561,8 @@
       <p class="sub">{$i18n.t("settings.vaultsNote")}</p>
       <ul class="vault-list">
         {#each vaults as v (v.id)}
-          <li class="vault">
-            <div class="line">
+          <li class="vault-row">
+            <div class="line row-line">
               <VaultMark color={v.color} icon={v.icon} />
               <span class="grow">{v.name}</span>
               {#if v.isDefault}
@@ -724,6 +724,19 @@
   .vault-list li {
     padding: 0.35rem 0;
     border-bottom: 1px solid var(--line);
+  }
+  /* Name first; the buttons wrap to their own line rather than shrink or
+     overlap. (Not the global `.vault`, which is the unlocked-vault grid.) */
+  .row-line {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+  .row-line .grow {
+    flex: 1 1 8rem;
+  }
+  .row-line :global(button.tool) {
+    flex: none;
+    white-space: nowrap;
   }
   .path {
     margin: 0.2rem 0 0;
