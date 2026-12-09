@@ -187,11 +187,13 @@
 /* Decoration level: Calm stops the decorative animations; a hidden window
    pauses them. Soft transitions stay. */
 [data-decor="calm"] .flap,
+[data-decor="calm"] .breathe,
 [data-decor="calm"] .feather,
 [data-decor="calm"] .glow {
   animation: none;
 }
 [data-hidden] .flap,
+[data-hidden] .breathe,
 [data-hidden] .feather,
 [data-hidden] .glow {
   animation-play-state: paused;

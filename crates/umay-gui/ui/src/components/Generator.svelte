@@ -193,7 +193,7 @@
   <div class="output">
     <span class="visually-hidden">{$i18n.t("generator.value")}</span>
     <output class="value mono" aria-live="off">
-      {#if value !== null}{value}{:else if busy}<span class="dim">{$i18n.t("generator.generating")}</span>{/if}
+      {#if value !== null}{#key value}<span class="fade">{value}</span>{/key}{:else if busy}<span class="dim">{$i18n.t("generator.generating")}</span>{/if}
     </output>
   </div>
   {#if entropyBits !== null}
@@ -224,7 +224,7 @@
   {/if}
 
   {#if value !== null}
-    <StrengthMeter password={value} />
+    {#key value}<StrengthMeter password={value} />{/key}
   {/if}
 </div>
 
@@ -276,6 +276,15 @@
     font-size: 1.1rem;
     overflow-wrap: anywhere;
     user-select: all;
+  }
+  /* A new value fades in (opacity only; Lively). */
+  :global(:root[data-decor="lively"]) .fade {
+    animation: fade-in var(--t-mid) var(--ease) both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
   .actions {
     flex-wrap: wrap;

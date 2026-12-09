@@ -5,6 +5,7 @@
   import { i18n, type MessageKey } from "../lib/i18n";
   import { shownTitle, type Message } from "../lib/state";
   import Avatar from "./Avatar.svelte";
+  import Emblem from "./Emblem.svelte";
   import Icon from "./Icon.svelte";
 
   let {
@@ -136,6 +137,9 @@
   {/if}
 
   {#if items.length === 0}
+    {#if !loading && emptyKey === "list.empty"}
+      <div class="empty-emblem"><Emblem size="xl" breathe /></div>
+    {/if}
     <p class="empty dim">{$i18n.t(loading ? "loading" : emptyKey)}</p>
   {:else}
     <ul aria-busy={loading} class:m-stagger={staggering}>
@@ -178,6 +182,11 @@
 </section>
 
 <style>
+  .empty-emblem {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 0 0.5rem;
+  }
   .picker {
     display: flex;
     flex-direction: column;

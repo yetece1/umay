@@ -138,6 +138,12 @@
   }
   :global(:root[data-decor="lively"]) .fill {
     transition: transform var(--t-mid) var(--ease);
+    animation: fill-in var(--t-mid) var(--ease) both;
+  }
+  @keyframes fill-in {
+    from {
+      transform: scaleX(0);
+    }
   }
   .s2 .fill {
     background: var(--warn);

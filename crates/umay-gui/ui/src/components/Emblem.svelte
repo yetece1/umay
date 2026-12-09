@@ -13,7 +13,16 @@
   // `state`: idle flaps gently (class `flap`, so Calm, a hidden window and
   // reduced motion stop it, see tokens.css); open spreads the wings, fold
   // closes them around the orb. The wings move with a `transform` transition.
-  let { size, state = "idle" }: { size: EmblemSize; state?: EmblemState } = $props();
+  let {
+    size,
+    state = "idle",
+    breathe = false,
+  }: {
+    size: EmblemSize;
+    state?: EmblemState;
+    /** Slowly swells and fades (the empty vault); stopped like `flap`. */
+    breathe?: boolean;
+  } = $props();
 
   // Gradient ids must be unique per instance: several emblems can be on screen.
   const uid = $props.id();
@@ -22,6 +31,7 @@
 
 <svg
   class="emblem"
+  class:breathe
   data-state={state}
   viewBox="0 0 120 120"
   width={PX[size]}
@@ -61,6 +71,7 @@
 
 <style>
   .emblem {
+    transform-origin: center;
     display: block;
     flex: none;
     overflow: visible;
@@ -203,6 +214,15 @@
   }
   :where(.glow.pulse) {
     animation: pulse 5s ease-in-out infinite;
+  }
+  :where(.breathe) {
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      transform: scale(1.06);
+      opacity: 0.8;
+    }
   }
   @keyframes flap {
     50% {
