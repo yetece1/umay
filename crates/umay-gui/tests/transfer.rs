@@ -54,11 +54,16 @@ fn counts([login, note, card, identity, totp]: [u32; 5]) -> KindCountsDto {
 }
 
 /// An unlocked fixture whose core answers dialogs from a script.
+/// Fields drop in this order: the core, then the agent (stopped through its
+/// state directory), then the fixture, whose drop deletes that directory.
+/// Deleting it first leaves the agent unreachable: on macOS the socket name
+/// follows the canonical state path (`/private/var/...`), which no longer
+/// resolves once the directory is gone.
 struct T {
-    f: Fixture,
-    _agent: Agent,
     core: Core,
     dialogs: ScriptedDialogs,
+    _agent: Agent,
+    f: Fixture,
 }
 
 impl T {
@@ -66,7 +71,7 @@ impl T {
         let (f, agent, mut core) = unlocked_fixture(tag);
         let dialogs = ScriptedDialogs::default();
         core.set_test_hooks(TestHooks { dialogs: Some(Box::new(dialogs.clone())), ..TestHooks::default() }).unwrap();
-        Self { f, _agent: agent, core, dialogs }
+        Self { core, dialogs, _agent: agent, f }
     }
 
     /// A copy of a fixture in this test's directory.

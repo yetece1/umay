@@ -218,7 +218,17 @@ impl Drop for Agent {
             if let Ok(mut c) = Client::connect(&self.state, &self.build) {
                 let _ = c.call(&Request::Stop);
             }
-            let _ = h.join();
+            // Bounded: an agent that cannot be reached (its state directory
+            // already deleted) must not hang the test binary.
+            let deadline = std::time::Instant::now() + Duration::from_secs(10);
+            while !h.is_finished() && std::time::Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            if h.is_finished() {
+                let _ = h.join();
+            } else {
+                eprintln!("test agent did not stop within 10 s; left running");
+            }
         }
     }
 }
