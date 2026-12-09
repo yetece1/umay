@@ -23,6 +23,8 @@
   --t-fast: 150ms;
   --t-mid: 300ms;
   --t-wing: 480ms;
+  /* Vault switch sweep; keep equal to SWEEP_MS in lib/animate.ts. */
+  --t-sweep: 620ms;
 
   --bg-base: radial-gradient(120% 80% at 50% 0%, #fff7ec, #fbe9e4 45%, #efe4f6);
   --tint: linear-gradient(transparent, transparent);

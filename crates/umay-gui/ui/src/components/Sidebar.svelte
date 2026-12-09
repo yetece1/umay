@@ -213,9 +213,7 @@
     display: block;
   }
   :global(:root[data-decor="lively"]) .indicator.animated {
-    transition:
-      transform var(--t-mid) var(--spring),
-      height var(--t-mid) var(--spring);
+    transition: transform var(--t-mid) var(--spring);
   }
   :global(:root[data-decor="lively"] .sidebar .indicator.on ~ * button.nav.selected[data-slide]),
   :global(:root[data-decor="lively"] .sidebar .indicator.on ~ button.nav.selected[data-slide]) {

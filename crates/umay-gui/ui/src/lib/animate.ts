@@ -22,8 +22,7 @@ export function motionAllowed(): boolean {
   const decor: Decoration =
     document.documentElement.dataset.decor === "lively" ? "lively" : "calm";
   const reduced =
-    typeof matchMedia === "function" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   return mayAnimate(decor, reduced);
 }
 

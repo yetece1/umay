@@ -424,7 +424,7 @@
   }
   .sweep:global([data-sweep]) {
     display: flex;
-    animation: sweep-veil 620ms var(--ease) both;
+    animation: sweep-veil var(--t-sweep) var(--ease) both;
   }
   @keyframes sweep-veil {
     0% {

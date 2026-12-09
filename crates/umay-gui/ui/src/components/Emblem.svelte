@@ -158,10 +158,10 @@
   /* The vault switch sweep (screens/Vault.svelte): the same wing opening,
      stretched to the sweep's 620 ms. */
   :global([data-sweep] .sweep-emblem) .wing-left {
-    animation: open-left 620ms var(--ease) both;
+    animation: open-left var(--t-sweep) var(--ease) both;
   }
   :global([data-sweep] .sweep-emblem) .wing-right {
-    animation: open-right 620ms var(--ease) both;
+    animation: open-right var(--t-sweep) var(--ease) both;
   }
   @keyframes open-left {
     from {
