@@ -63,4 +63,25 @@ jobs:
       # (built with the test KDF by the umay-cli test build); `cargo test -p
       # umay-gui` alone does not build it.
       - run: cargo test -p umay-cli --no-run --locked
-      - run: cargo test -p umay-gui --locked --no-fail-fast
+      # A hanging test binary is sampled (macOS) before the job fails, so the
+      # log shows where it waits.
+      - name: app tests
+        shell: bash
+        run: |
+          cargo test -p umay-gui --locked --no-fail-fast &
+          pid=$!
+          for _ in $(seq 1 120); do
+            sleep 10
+            if ! kill -0 "$pid" 2>/dev/null; then
+              wait "$pid"
+              exit $?
+            fi
+          done
+          echo "::error::umay-gui tests still running after 20 minutes"
+          if [ "$RUNNER_OS" = macOS ]; then
+            for p in $(pgrep -f '/out/[a-z_]+-[0-9a-f]{16}'); do
+              ps -o pid,command -p "$p" || true
+              sample "$p" 3 -file /dev/stdout || true
+            done
+          fi
+          exit 1
