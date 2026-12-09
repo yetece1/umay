@@ -11,6 +11,9 @@
 
   let view: View | null = $state(null);
   let notice: string | null = $state(null);
+  let copied = $state(false);
+  // Set during the pause before the popup closes: further actions are ignored.
+  let closing = $state(false);
   type Action = "fill" | Field;
   // The one row + action waiting for its own explicit "anyway" click.
   let consent: { key: string; action: Action } | null = $state(null);
@@ -40,13 +43,15 @@
 
   function show(outcome: Outcome | null, m: Match, action: Action, from?: Element): void {
     notice = null;
+    copied = false;
     if (outcome === null) {
       notice = t("error.body");
       return;
     }
     switch (outcome.result) {
       case "filled":
-        // Let the spring-out play; only success closes, notices stay visible.
+        // A short pause so the flash is seen; only success closes, notices stay visible.
+        closing = true;
         setTimeout(() => window.close(), closeDelay());
         return;
       case "nothing":
@@ -60,6 +65,7 @@
         return;
       case "copied":
         notice = t("outcome.copied", { secs: outcome.clearSecs });
+        copied = true;
         if (from) releaseFeather(from);
         return;
       case "copy_unavailable":
@@ -77,6 +83,7 @@
   }
 
   async function fill(m: Match): Promise<void> {
+    if (closing) return;
     // A scheme downgrade needs a second, explicit click before allowHttp.
     if (m.downgrade && !armed(m, "fill")) {
       consent = { key: rowKey(m), action: "fill" };
@@ -88,6 +95,7 @@
   }
 
   async function copy(m: Match, field: Field, from: Element): Promise<void> {
+    if (closing) return;
     // Consent is per action: arming Fill never carries over to Copy.
     if (m.downgrade && !armed(m, field)) {
       consent = { key: rowKey(m), action: field };
@@ -144,7 +152,7 @@
               {#if m.username}<span class="muted">{m.username}</span>{/if}
               <span class="muted small">{t("row.vault", { name: m.vaultName })}</span>
             </div>
-            <button class="primary" onclick={() => fill(m)}>
+            <button class="primary" disabled={closing} onclick={() => fill(m)}>
               {armed(m, "fill") ? t("row.fillAnyway") : t("row.fill")}
             </button>
           </div>
@@ -152,10 +160,10 @@
             <p class="warn">{t("row.downgrade")}</p>
           {/if}
           <div class="actions">
-            <button onclick={(e) => copy(m, "username", e.currentTarget)}>{armed(m, "username") ? t("row.copyAnyway") : t("row.copyUser")}</button>
-            <button onclick={(e) => copy(m, "password", e.currentTarget)}>{armed(m, "password") ? t("row.copyAnyway") : t("row.copyPassword")}</button>
+            <button disabled={closing} onclick={(e) => copy(m, "username", e.currentTarget)}>{armed(m, "username") ? t("row.copyAnyway") : t("row.copyUser")}</button>
+            <button disabled={closing} onclick={(e) => copy(m, "password", e.currentTarget)}>{armed(m, "password") ? t("row.copyAnyway") : t("row.copyPassword")}</button>
             {#if m.hasTotp}
-              <button onclick={(e) => copy(m, "totp", e.currentTarget)}>{armed(m, "totp") ? t("row.copyAnyway") : t("row.copyCode")}</button>
+              <button disabled={closing} onclick={(e) => copy(m, "totp", e.currentTarget)}>{armed(m, "totp") ? t("row.copyAnyway") : t("row.copyCode")}</button>
             {/if}
           </div>
         </li>
@@ -166,7 +174,14 @@
     {/if}
   {/if}
   {#if notice !== null}
-    <p class="notice" role="status">{notice}</p>
+    <p class="notice" role="status">
+      {#if copied}
+        <svg class="check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      {/if}
+      {notice}
+    </p>
   {/if}
   <p class="experimental">{t("popup.experimental")}</p>
 </main>
@@ -244,6 +259,28 @@
     border-radius: var(--radius-s);
     padding: 6px 8px;
     font-size: 14px;
+  }
+  .check {
+    vertical-align: -3px;
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .check path {
+      stroke-dasharray: 24;
+      animation: draw 360ms var(--ease) both;
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 24;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
   }
   .notice {
     border-top: 1px solid var(--line);

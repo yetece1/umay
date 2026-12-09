@@ -64,7 +64,8 @@
   {:else if phase === "starting"}
     <p class="muted">{t("pair.starting")}</p>
   {:else if phase === "code"}
-    <p class="code" role="group" aria-live="polite" aria-label={code}>
+    <p class="code" aria-live="polite">
+      <span class="sr-only">{code}</span>
       {#each Array.from(code) as digit, i}
         <span class="digit" aria-hidden="true" style:--d="{i * 60}ms">{digit}</span>
       {/each}

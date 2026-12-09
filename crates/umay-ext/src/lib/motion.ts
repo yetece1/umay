@@ -41,7 +41,9 @@ export function releaseFeather(
   if (!allowed || doc === undefined) return;
   const rect = from.getBoundingClientRect();
   const svg = doc.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", "feather");
+  // Drift left when the button is in the right half so the feather is not clipped.
+  const left = typeof innerWidth === "number" && rect.right > innerWidth / 2;
+  svg.setAttribute("class", left ? "feather left" : "feather");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", "18");
   svg.setAttribute("height", "18");

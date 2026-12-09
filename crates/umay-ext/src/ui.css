@@ -75,6 +75,14 @@ body {
   color: var(--ink);
   font: 15px/1.4 var(--font);
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -126,6 +134,22 @@ button:focus-visible {
   }
   svg.feather path {
     fill: var(--accent-b);
+  }
+  svg.feather.left {
+    animation-name: m-feather-left;
+  }
+  @keyframes m-feather-left {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-40px, -70px) rotate(-24deg);
+    }
   }
   @keyframes m-open {
     from {

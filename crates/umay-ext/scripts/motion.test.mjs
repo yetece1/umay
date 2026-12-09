@@ -83,3 +83,20 @@ test("releaseFeather removes the feather on animationend", () => {
 test("releaseFeather is a no-op without a document", () => {
   releaseFeather(button);
 });
+
+test("releaseFeather drifts left from the right half", () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "innerWidth");
+  Object.defineProperty(globalThis, "innerWidth", { value: 360, configurable: true, writable: true });
+  try {
+    const doc = fakeDoc();
+    releaseFeather(button, doc, true); // right = 300 > 180
+    assert.equal(doc.body.children[0].attrs.class, "feather left");
+    releaseFeather({ getBoundingClientRect: () => ({ top: 1, right: 100 }) }, doc, true);
+    assert.equal(doc.body.children[1].attrs.class, "feather");
+  } finally {
+    if (saved) Object.defineProperty(globalThis, "innerWidth", saved);
+    else delete globalThis.innerWidth;
+    mock.timers.reset();
+  }
+});
