@@ -2,6 +2,7 @@
   import { onDestroy, onMount } from "svelte";
   import { copyField, totpCode, type ClockWarning, type TotpInfo } from "../lib/api";
   import { recentlyActive } from "../lib/activity";
+  import { releaseFeather } from "../lib/feather";
   import { i18n } from "../lib/i18n";
   import { errorMessage, toCmdError, type Message } from "../lib/state";
   import Icon from "./Icon.svelte";
@@ -31,6 +32,7 @@
   let busy = $state(false);
   let error = $state<Message | null>(null);
   let copiedSecs = $state<number | null>(null);
+  let copyButton = $state<HTMLButtonElement | null>(null);
 
   // The countdown is the only timer of the browse screens.
   let deadline = 0;
@@ -104,6 +106,7 @@
     copiedSecs = null;
     try {
       copiedSecs = (await copyField(vaultId, itemId, revision, { field: "totp" })).clearAfterSecs;
+      if (copyButton !== null) releaseFeather(copyButton);
     } catch (e) {
       if (destroyed) {
         return;
@@ -158,7 +161,7 @@
     <div class="line">
       {#if code !== null}
         <span class="value mono totp" aria-live="off">{shown}</span>
-        <svg class="ring" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <svg class="ring" class:urgent={secondsLeft > 0 && secondsLeft <= 5} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <circle class="track" cx="12" cy="12" r={RING_R} />
           <circle
             class="left"
@@ -171,7 +174,7 @@
           />
         </svg>
         <span class="countdown" role="timer">{$i18n.t("totp.secondsLeft", { secs: secondsLeft })}</span>
-        <button type="button" class="tool" onclick={copy}>
+        <button type="button" class="tool" onclick={copy} bind:this={copyButton}>
           <Icon name="copy" />
           <span>{$i18n.t("field.copy")}</span>
         </button>
@@ -223,5 +226,17 @@
   .left {
     stroke: var(--accent-b);
     stroke-linecap: round;
+  }
+  /* The last five seconds: red stroke at once (no transition), the ring pulses. */
+  .urgent .left {
+    stroke: var(--danger);
+  }
+  :global(:root[data-decor="lively"]) .urgent {
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
   }
 </style>

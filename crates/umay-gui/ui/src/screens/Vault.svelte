@@ -140,9 +140,13 @@
     formDirty = false;
   }
 
+  // The detail of an item just saved glows once; any other pick clears it.
+  let glowId = $state<string | null>(null);
+
   function saved(id: string): void {
     closeForm();
     selectedId = id;
+    glowId = id;
     void load();
   }
 
@@ -154,11 +158,32 @@
     void load();
   }
 
+  // The row of a trashed, restored or deleted item slides out before the
+  // list is read again. Without motion `animationend` never fires, so that
+  // case finishes at once, and a timer guarantees no row can stay stuck.
+  const LEAVE_FALLBACK_MS = 700;
+  let leavingId = $state<string | null>(null);
+  let leaveTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function finishLeave(): void {
+    clearTimeout(leaveTimer);
+    if (leavingId === null) return;
+    leavingId = null;
+    void load();
+  }
+
   function stateChanged(op: StateOp): void {
+    const id = selectedId;
     if (op === "delete") {
       selectedId = null;
     }
-    void load();
+    if (id === null || !motionAllowed()) {
+      void load();
+      return;
+    }
+    leavingId = id;
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(finishLeave, LEAVE_FALLBACK_MS);
   }
 
   // The Trash view is filtered here, over the loaded rows; the other views
@@ -276,6 +301,7 @@
   });
 
   onDestroy(() => {
+    clearTimeout(leaveTimer);
     cancelDebounce();
     // A list reply that arrives after unmount no longer matches and is dropped.
     generation++;
@@ -347,8 +373,11 @@
           {loading}
           error={listError}
           {emptyKey}
+          epoch={`${vaultId}:${view}`}
+          {leavingId}
+          onleft={finishLeave}
           onquery={setQuery}
-          onselect={(id) => leaveForm(() => (selectedId = id))}
+          onselect={(id) => leaveForm(() => ((selectedId = id), (glowId = null)))}
           onrefresh={() => void load()}
           onnew={view === "trash" ? undefined : (kind) => leaveForm(() => (editing = { new: kind }))}
         />
@@ -374,6 +403,7 @@
             <ItemDetail
               {vaultId}
               itemId={selectedId}
+              glow={glowId === selectedId}
               onchanged={() => void load()}
               onedit={(v) => (editing = { edit: v })}
               onstatechanged={stateChanged}

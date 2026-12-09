@@ -89,9 +89,7 @@
     <div class="head">
       <span class="visually-hidden">{$i18n.t("strength.label")}:</span>
       <span class="bar s{step}" aria-hidden="true">
-        {#each STEPS as i (i)}
-          <span class="seg" class:on={i <= step}></span>
-        {/each}
+        <span class="fill" style:--fill={(step + 1) / STEPS.length}></span>
       </span>
       <span class="score s{step}">{$i18n.t(SCORE_KEYS[step])}</span>
     </div>
@@ -123,25 +121,29 @@
   }
   .bar {
     display: flex;
-    gap: 3px;
     flex: 1;
     max-width: 16rem;
   }
-  .seg {
-    flex: 1;
+  .bar {
     height: 6px;
     border-radius: 3px;
     background: var(--line);
+    overflow: hidden;
   }
-  .s0 .seg.on,
-  .s1 .seg.on {
+  /* The fill grows from the left by scale (transform only). */
+  .fill {
+    flex: 1;
+    border-radius: 3px;
     background: var(--danger);
+    transform: scaleX(var(--fill, 0));
+    transform-origin: left;
+    transition: transform var(--t-mid) var(--ease);
   }
-  .s2 .seg.on {
+  .s2 .fill {
     background: var(--warn);
   }
-  .s3 .seg.on,
-  .s4 .seg.on {
+  .s3 .fill,
+  .s4 .fill {
     background: var(--ok);
   }
   .score {

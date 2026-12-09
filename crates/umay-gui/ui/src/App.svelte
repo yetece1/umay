@@ -830,6 +830,22 @@
     overflow: hidden;
     animation: m-leave calc(var(--t-mid) + var(--t-fast)) var(--ease) both;
   }
+  /* A revealed value comes into focus (only the already-revealed text). */
+  :global(:root[data-decor="lively"] .m-sharpen) {
+    animation: m-sharpen var(--t-mid) var(--ease) both;
+  }
+  /* The copy feather (lib/feather.ts): fixed at the button's corner, one drift. */
+  :global(svg.feather) {
+    position: fixed;
+    left: var(--fx, 0);
+    top: var(--fy, 0);
+    z-index: 50;
+    pointer-events: none;
+    animation: m-feather 1100ms var(--ease) both;
+  }
+  :global(svg.feather path) {
+    fill: var(--accent-b);
+  }
   /* Press feedback. */
   :global(:root[data-decor="lively"] button:active:not(:disabled)) {
     transition: transform var(--t-fast) var(--ease);
@@ -889,6 +905,27 @@
       max-height: 0;
       margin-block: 0;
       padding-block: 0;
+    }
+  }
+  @keyframes -global-m-sharpen {
+    from {
+      filter: blur(5px);
+    }
+    to {
+      filter: blur(0);
+    }
+  }
+  @keyframes -global-m-feather {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(22px, -70px) rotate(24deg);
     }
   }
   @keyframes -global-m-dialog {

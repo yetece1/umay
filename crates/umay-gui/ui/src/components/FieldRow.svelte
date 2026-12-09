@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { copyField, revealField, type FieldRef } from "../lib/api";
+  import { releaseFeather } from "../lib/feather";
   import { i18n } from "../lib/i18n";
   import { errorMessage, toCmdError, type Message } from "../lib/state";
   import Icon from "./Icon.svelte";
@@ -40,6 +41,7 @@
   let busy = $state(false);
   let error = $state<Message | null>(null);
   let copiedSecs = $state<number | null>(null);
+  let copyButton = $state<HTMLButtonElement | null>(null);
 
   const MASK = "••••••••";
 
@@ -88,6 +90,7 @@
     copiedSecs = null;
     try {
       copiedSecs = (await copyField(vaultId, itemId, revision, field)).clearAfterSecs;
+      if (copyButton !== null) releaseFeather(copyButton);
     } catch (e) {
       failed(e);
     } finally {
@@ -101,7 +104,7 @@
   <div class="body">
     <div class="line">
       {#if masked}
-        <span class="value mono" class:multiline class:dim={revealed === null}>
+        <span class="value mono" class:multiline class:dim={revealed === null} class:m-sharpen={revealed !== null}>
           {revealed ?? maskedText ?? MASK}
         </span>
         {#if revealed === null}
@@ -118,8 +121,14 @@
       {:else}
         <span class="value" class:multiline>{value ?? ""}</span>
       {/if}
-      <button type="button" class="tool" disabled={busy} onclick={copy}>
-        <Icon name="copy" />
+      <button type="button" class="tool" disabled={busy} onclick={copy} bind:this={copyButton}>
+        {#if copiedSecs !== null}
+          <svg class="check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        {:else}
+          <Icon name="copy" />
+        {/if}
         <span>{$i18n.t("field.copy")}</span>
       </button>
     </div>
@@ -131,3 +140,26 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .check {
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* The tick draws itself (lively look only). */
+  :global(:root[data-decor="lively"]) .check path {
+    stroke-dasharray: 24;
+    animation: draw var(--t-mid) var(--ease) both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -28,6 +28,7 @@
     onedit,
     onstatechanged,
     onnotices,
+    glow = false,
   }: {
     vaultId: string;
     itemId: string;
@@ -39,6 +40,8 @@
     onstatechanged: (op: StateOp) => void;
     /** A write's notices, for the banner (also after unmount: the write landed). */
     onnotices: (notices: NoticeDto[]) => void;
+    /** Just saved: one accent ring around the header. */
+    glow?: boolean;
   } = $props();
 
   let item = $state<ItemView | null>(null);
@@ -158,7 +161,7 @@
 </script>
 
 <section class="detail" aria-busy={loading}>
-<div class="readable">
+<div class="readable m-enter">
     {#if item === null}
       {#if error !== null}
         <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
@@ -169,7 +172,7 @@
     {:else}
       {@const v = item}
       {@const onrow = reloadChanged}
-      <header>
+      <header class:m-glow={glow}>
         <Avatar title={title ?? ""} size="l" />
         <h2 class:dim={title === null}>{title ?? $i18n.t("item.untitled")}</h2>
         {#if v.favourite}
