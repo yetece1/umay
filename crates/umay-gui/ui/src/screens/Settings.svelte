@@ -676,9 +676,6 @@
     flex: 1;
     min-height: 0;
   }
-  .inner {
-    max-width: 40rem;
-  }
   h2 {
     margin: 0.5rem 0 0.75rem;
   }

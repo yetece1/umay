@@ -159,267 +159,267 @@
 
 <section class="detail" aria-busy={loading}>
 <div class="readable">
-  {#if item === null}
-    {#if error !== null}
-      <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
-      <button type="button" onclick={load}>{$i18n.t("fatal.retry")}</button>
-    {:else}
-      <p class="dim">{$i18n.t("loading")}</p>
-    {/if}
-  {:else}
-    {@const v = item}
-    {@const onrow = reloadChanged}
-    <header>
-      <Avatar title={title ?? ""} size="l" />
-      <h2 class:dim={title === null}>{title ?? $i18n.t("item.untitled")}</h2>
-      {#if v.favourite}
-        <span class="star" title={$i18n.t("item.favourite")}>
-          <Icon name="star" filled />
-        </span>
-      {/if}
-    </header>
-    <div class="badges">
-      <span class="badge">{$i18n.t(`kind.${v.kind}`)}</span>
-      {#if v.trashed}
-        <span class="badge alert">{$i18n.t("item.inTrash")}</span>
-      {/if}
-      {#if v.conflictOf !== null}
-        <span class="badge alert">{$i18n.t("item.conflictOf", { id: v.conflictOf })}</span>
-      {/if}
-    </div>
-    <div class="line actions">
-      {#if v.trashed}
-        <button type="button" class="tool" disabled={acting} onclick={() => void changeState("restore")}>
-          {$i18n.t("item.restore")}
-        </button>
-        <button type="button" class="tool danger" disabled={acting} onclick={() => (confirmDelete = true)}>
-          <Icon name="trash" />
-          <span>{$i18n.t("item.deletePermanently")}</span>
-        </button>
+    {#if item === null}
+      {#if error !== null}
+        <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
+        <button type="button" onclick={load}>{$i18n.t("fatal.retry")}</button>
       {:else}
-        <button type="button" class="tool" disabled={acting} onclick={() => onedit(v)}>
-          <Icon name="edit" />
-          <span>{$i18n.t("item.edit")}</span>
-        </button>
-        <button type="button" class="tool" disabled={acting} onclick={() => void changeState("trash")}>
-          <Icon name="trash" />
-          <span>{$i18n.t("item.trash")}</span>
-        </button>
+        <p class="dim">{$i18n.t("loading")}</p>
       {/if}
-    </div>
-    {#if confirmDelete}
-      <ConfirmDialog
-        title={$i18n.t("item.deleteTitle")}
-        body={$i18n.t("item.deleteBody", { title: title ?? $i18n.t("item.untitled") })}
-        confirmLabel={$i18n.t("item.deletePermanently")}
-        danger
-        busy={acting}
-        onconfirm={() => void changeState("delete")}
-        oncancel={() => (confirmDelete = false)}
-      />
-    {/if}
-    {#if changed}
-      <p class="status" role="status">{$i18n.t("item.reloaded")}</p>
-    {/if}
-    {#if error !== null}
-      <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
-    {/if}
-
-    {#key `${v.id}:${v.revision}`}
-      <div class="fields">
-        {#if v.body.kind === "login"}
-          {@const b = v.body}
-          {#if b.username !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("login.username")}
-              field={{ field: "username" }}
-              value={b.username}
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.hasPassword}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("login.password")}
-              field={{ field: "password" }}
-              masked
-              onchanged={onrow}
-            />
-            <BreachCheck {vaultId} itemId={v.id} />
-          {/if}
-          {#each b.urls as url, index (index)}
-            <UrlRow {vaultId} itemId={v.id} revision={v.revision} {index} {url} onchanged={onrow} />
-          {/each}
-          {#if b.totp !== null}
-            <TotpCode {vaultId} itemId={v.id} revision={v.revision} info={b.totp} onchanged={onrow} />
-          {/if}
-          {#if b.notes !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("item.notes")}
-              field={{ field: "notes" }}
-              value={b.notes}
-              multiline
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.historyCount > 0}
-            <p class="sub">{$i18n.tn("login.history", b.historyCount)}</p>
-          {/if}
-        {:else if v.body.kind === "note"}
-          <FieldRow
-            {vaultId}
-            itemId={v.id}
-            revision={v.revision}
-            label={$i18n.t("note.body")}
-            field={{ field: "noteBody" }}
-            value={v.body.body}
-            multiline
-            onchanged={onrow}
-          />
-        {:else if v.body.kind === "card"}
-          {@const b = v.body}
-          {#if b.cardholder !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("card.cardholder")}
-              field={{ field: "cardholder" }}
-              value={b.cardholder}
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.hasNumber}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("card.number")}
-              field={{ field: "cardNumber" }}
-              masked
-              maskedText={b.numberLast4 !== undefined ? `•••• ${b.numberLast4}` : undefined}
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.expiry !== undefined}
-            <div class="row">
-              <div class="label">{$i18n.t("card.expiry")}</div>
-              <div class="body">
-                <span class="value mono">{formatExpiry(b.expiry.month, b.expiry.year)}</span>
-              </div>
-            </div>
-          {/if}
-          {#if b.hasCvv}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("card.cvv")}
-              field={{ field: "cvv" }}
-              masked
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.hasPin}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("card.pin")}
-              field={{ field: "pin" }}
-              masked
-              onchanged={onrow}
-            />
-          {/if}
-          {#if b.notes !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("item.notes")}
-              field={{ field: "notes" }}
-              value={b.notes}
-              multiline
-              onchanged={onrow}
-            />
-          {/if}
-        {:else if v.body.kind === "identity"}
-          {@const b = v.body}
-          {#each b.fields as f (f.name)}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={identityLabel(f.name)}
-              field={{ field: "identity", name: f.name }}
-              value={f.value}
-              onchanged={onrow}
-            />
-          {/each}
-          {#if b.notes !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("item.notes")}
-              field={{ field: "notes" }}
-              value={b.notes}
-              multiline
-              onchanged={onrow}
-            />
-          {/if}
-        {:else if v.body.kind === "totp"}
-          {@const b = v.body}
-          <TotpCode {vaultId} itemId={v.id} revision={v.revision} info={b.totp} onchanged={onrow} />
-          {#if b.notes !== undefined}
-            <FieldRow
-              {vaultId}
-              itemId={v.id}
-              revision={v.revision}
-              label={$i18n.t("item.notes")}
-              field={{ field: "notes" }}
-              value={b.notes}
-              multiline
-              onchanged={onrow}
-            />
-          {/if}
+    {:else}
+      {@const v = item}
+      {@const onrow = reloadChanged}
+      <header>
+        <Avatar title={title ?? ""} size="l" />
+        <h2 class:dim={title === null}>{title ?? $i18n.t("item.untitled")}</h2>
+        {#if v.favourite}
+          <span class="star" title={$i18n.t("item.favourite")}>
+            <Icon name="star" filled />
+          </span>
         {/if}
-
-        {#each v.custom as c (c.index)}
-          <FieldRow
-            {vaultId}
-            itemId={v.id}
-            revision={v.revision}
-            label={c.name === "" ? $i18n.t("item.customUnnamed") : c.name}
-            field={{ field: "custom", index: c.index }}
-            value={c.value}
-            masked={c.fieldType === "hidden"}
-            onchanged={onrow}
-          />
-        {/each}
+      </header>
+      <div class="badges">
+        <span class="badge">{$i18n.t(`kind.${v.kind}`)}</span>
+        {#if v.trashed}
+          <span class="badge alert">{$i18n.t("item.inTrash")}</span>
+        {/if}
+        {#if v.conflictOf !== null}
+          <span class="badge alert">{$i18n.t("item.conflictOf", { id: v.conflictOf })}</span>
+        {/if}
       </div>
-    {/key}
+      <div class="line actions">
+        {#if v.trashed}
+          <button type="button" class="tool" disabled={acting} onclick={() => void changeState("restore")}>
+            {$i18n.t("item.restore")}
+          </button>
+          <button type="button" class="tool danger" disabled={acting} onclick={() => (confirmDelete = true)}>
+            <Icon name="trash" />
+            <span>{$i18n.t("item.deletePermanently")}</span>
+          </button>
+        {:else}
+          <button type="button" class="tool" disabled={acting} onclick={() => onedit(v)}>
+            <Icon name="edit" />
+            <span>{$i18n.t("item.edit")}</span>
+          </button>
+          <button type="button" class="tool" disabled={acting} onclick={() => void changeState("trash")}>
+            <Icon name="trash" />
+            <span>{$i18n.t("item.trash")}</span>
+          </button>
+        {/if}
+      </div>
+      {#if confirmDelete}
+        <ConfirmDialog
+          title={$i18n.t("item.deleteTitle")}
+          body={$i18n.t("item.deleteBody", { title: title ?? $i18n.t("item.untitled") })}
+          confirmLabel={$i18n.t("item.deletePermanently")}
+          danger
+          busy={acting}
+          onconfirm={() => void changeState("delete")}
+          oncancel={() => (confirmDelete = false)}
+        />
+      {/if}
+      {#if changed}
+        <p class="status" role="status">{$i18n.t("item.reloaded")}</p>
+      {/if}
+      {#if error !== null}
+        <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
+      {/if}
 
-    <footer class="sub">
-      {#if v.tags.length > 0}
-        <p>{$i18n.t("item.tags", { tags: v.tags.join(", ") })}</p>
-      {/if}
-      {#if modified !== null}
-        <p>{$i18n.t("item.modified", { date: modified })}</p>
-      {/if}
-      {#if created !== null}
-        <p>{$i18n.t("item.created", { date: created })}</p>
-      {/if}
-    </footer>
-  {/if}
+      {#key `${v.id}:${v.revision}`}
+        <div class="fields">
+          {#if v.body.kind === "login"}
+            {@const b = v.body}
+            {#if b.username !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("login.username")}
+                field={{ field: "username" }}
+                value={b.username}
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.hasPassword}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("login.password")}
+                field={{ field: "password" }}
+                masked
+                onchanged={onrow}
+              />
+              <BreachCheck {vaultId} itemId={v.id} />
+            {/if}
+            {#each b.urls as url, index (index)}
+              <UrlRow {vaultId} itemId={v.id} revision={v.revision} {index} {url} onchanged={onrow} />
+            {/each}
+            {#if b.totp !== null}
+              <TotpCode {vaultId} itemId={v.id} revision={v.revision} info={b.totp} onchanged={onrow} />
+            {/if}
+            {#if b.notes !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("item.notes")}
+                field={{ field: "notes" }}
+                value={b.notes}
+                multiline
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.historyCount > 0}
+              <p class="sub">{$i18n.tn("login.history", b.historyCount)}</p>
+            {/if}
+          {:else if v.body.kind === "note"}
+            <FieldRow
+              {vaultId}
+              itemId={v.id}
+              revision={v.revision}
+              label={$i18n.t("note.body")}
+              field={{ field: "noteBody" }}
+              value={v.body.body}
+              multiline
+              onchanged={onrow}
+            />
+          {:else if v.body.kind === "card"}
+            {@const b = v.body}
+            {#if b.cardholder !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("card.cardholder")}
+                field={{ field: "cardholder" }}
+                value={b.cardholder}
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.hasNumber}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("card.number")}
+                field={{ field: "cardNumber" }}
+                masked
+                maskedText={b.numberLast4 !== undefined ? `•••• ${b.numberLast4}` : undefined}
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.expiry !== undefined}
+              <div class="row">
+                <div class="label">{$i18n.t("card.expiry")}</div>
+                <div class="body">
+                  <span class="value mono">{formatExpiry(b.expiry.month, b.expiry.year)}</span>
+                </div>
+              </div>
+            {/if}
+            {#if b.hasCvv}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("card.cvv")}
+                field={{ field: "cvv" }}
+                masked
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.hasPin}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("card.pin")}
+                field={{ field: "pin" }}
+                masked
+                onchanged={onrow}
+              />
+            {/if}
+            {#if b.notes !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("item.notes")}
+                field={{ field: "notes" }}
+                value={b.notes}
+                multiline
+                onchanged={onrow}
+              />
+            {/if}
+          {:else if v.body.kind === "identity"}
+            {@const b = v.body}
+            {#each b.fields as f (f.name)}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={identityLabel(f.name)}
+                field={{ field: "identity", name: f.name }}
+                value={f.value}
+                onchanged={onrow}
+              />
+            {/each}
+            {#if b.notes !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("item.notes")}
+                field={{ field: "notes" }}
+                value={b.notes}
+                multiline
+                onchanged={onrow}
+              />
+            {/if}
+          {:else if v.body.kind === "totp"}
+            {@const b = v.body}
+            <TotpCode {vaultId} itemId={v.id} revision={v.revision} info={b.totp} onchanged={onrow} />
+            {#if b.notes !== undefined}
+              <FieldRow
+                {vaultId}
+                itemId={v.id}
+                revision={v.revision}
+                label={$i18n.t("item.notes")}
+                field={{ field: "notes" }}
+                value={b.notes}
+                multiline
+                onchanged={onrow}
+              />
+            {/if}
+          {/if}
+
+          {#each v.custom as c (c.index)}
+            <FieldRow
+              {vaultId}
+              itemId={v.id}
+              revision={v.revision}
+              label={c.name === "" ? $i18n.t("item.customUnnamed") : c.name}
+              field={{ field: "custom", index: c.index }}
+              value={c.value}
+              masked={c.fieldType === "hidden"}
+              onchanged={onrow}
+            />
+          {/each}
+        </div>
+      {/key}
+
+      <footer class="sub">
+        {#if v.tags.length > 0}
+          <p>{$i18n.t("item.tags", { tags: v.tags.join(", ") })}</p>
+        {/if}
+        {#if modified !== null}
+          <p>{$i18n.t("item.modified", { date: modified })}</p>
+        {/if}
+        {#if created !== null}
+          <p>{$i18n.t("item.created", { date: created })}</p>
+        {/if}
+      </footer>
+    {/if}
 </div>
 </section>
 

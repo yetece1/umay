@@ -470,7 +470,7 @@
   }
   :global(.panes) {
     display: grid;
-    grid-template-columns: minmax(14rem, 22rem) 1fr;
+    grid-template-columns: minmax(16rem, 28rem) 1fr;
     flex: 1;
     min-height: 0;
   }
