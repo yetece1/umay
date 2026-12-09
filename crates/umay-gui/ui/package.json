@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "svelte-check --fail-on-warnings && tsc --noEmit && node scripts/check-dist.mjs && node --test scripts/patch.test.mjs scripts/duration.test.mjs scripts/secretKey.test.mjs scripts/route.test.mjs scripts/pairing.test.mjs scripts/appearance.test.mjs scripts/contrast.test.mjs scripts/emblem.test.mjs scripts/motion.test.mjs scripts/tokens.test.mjs scripts/i18n.test.mjs"
+    "check": "svelte-check --fail-on-warnings && tsc --noEmit && node scripts/check-dist.mjs && node --test scripts/patch.test.mjs scripts/duration.test.mjs scripts/secretKey.test.mjs scripts/route.test.mjs scripts/pairing.test.mjs scripts/appearance.test.mjs scripts/contrast.test.mjs scripts/emblem.test.mjs scripts/motion.test.mjs scripts/tokens.test.mjs scripts/i18n.test.mjs scripts/lockSignal.test.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.12.5",

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { appStatus, type AppStatus, type NoticeDto } from "./lib/api";
   import { i18n } from "./lib/i18n";
+  import { onLocked } from "./lib/lockSignal";
   import { playWing, type WingKind } from "./lib/motion";
   import { route, sameSetup, type Message, type Route } from "./lib/state";
   import Emblem from "./components/Emblem.svelte";
@@ -150,8 +151,34 @@
     return refresh();
   }
 
+  /**
+   * The vault was found locked (a command answered `Locked`) or may have been
+   * locked while the window was away: read the status; the route then shows
+   * the unlock screen and the vault view is gone.
+   */
+  async function foundLocked(): Promise<void> {
+    notices = [];
+    unlockTarget = null;
+    flow = null;
+    await refresh();
+  }
+
+  function recheck(): void {
+    if (!document.hidden && view === "unlocked") {
+      void refresh();
+    }
+  }
+
   onMount(() => {
     void refresh();
+    const off = onLocked(() => void foundLocked());
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("focus", recheck);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("focus", recheck);
+    };
   });
 </script>
 

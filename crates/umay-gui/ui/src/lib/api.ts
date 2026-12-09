@@ -1,6 +1,12 @@
 // The only module that talks to Tauri. One typed wrapper per command; the
 // shapes mirror the serde (camelCase) DTOs of the Rust side.
-import { invoke } from "@tauri-apps/api/core";
+import { invoke as tauriInvoke } from "@tauri-apps/api/core";
+import { watchLocked } from "./lockSignal.ts";
+
+/** Every command goes through here: a `Locked` failure reaches `onLocked`. */
+function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  return watchLocked(tauriInvoke<T>(cmd, args));
+}
 
 export type Lang = "en" | "tr";
 
