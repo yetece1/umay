@@ -796,6 +796,117 @@
     justify-content: flex-end;
     gap: 0.5rem;
   }
+  /* Shared motion. Everything here exists only under the lively look
+     (Calm adds no movement); the reduced-motion block in tokens.css
+     still stops every animation. */
+  :global(:root[data-decor="lively"] .m-enter) {
+    animation: m-enter var(--t-mid) var(--ease) both;
+  }
+  /* Rows set `--d` (lib/animate.ts staggerDelay) for their own delay. */
+  :global(:root[data-decor="lively"] .m-stagger > *) {
+    animation: m-rise 360ms var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* One accent ring pulse: the ::after ring animates opacity and scale only. */
+  :global(:root[data-decor="lively"] .m-glow) {
+    position: relative;
+  }
+  :global(:root[data-decor="lively"] .m-glow::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent-b);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: m-glow 900ms var(--ease) both;
+  }
+  /* Removal: add the class, remove the element on `animationend`. It slides
+     left and fades (transform + opacity), then collapses its box; the
+     collapse is the one place layout properties animate. The consumer may
+     set `--leave-h` to the row's height (default 8rem) for a tight collapse. */
+  :global(:root[data-decor="lively"] .m-leave) {
+    overflow: hidden;
+    animation: m-leave calc(var(--t-mid) + var(--t-fast)) var(--ease) both;
+  }
+  /* Press feedback. */
+  :global(:root[data-decor="lively"] button:active:not(:disabled)) {
+    transition: transform var(--t-fast) var(--ease);
+    transform: scale(0.96);
+  }
+  /* Dialogs: the backdrop fades, the panel springs open. */
+  :global(:root[data-decor="lively"] dialog[open]) {
+    animation: m-dialog var(--t-mid) var(--spring) both;
+  }
+  :global(:root[data-decor="lively"] dialog[open]::backdrop) {
+    animation: m-fade var(--t-fast) var(--ease) both;
+  }
+  @keyframes -global-m-enter {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes -global-m-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes -global-m-glow {
+    0% {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes -global-m-leave {
+    0% {
+      opacity: 1;
+      transform: none;
+      max-height: var(--leave-h, 8rem);
+    }
+    60% {
+      opacity: 0;
+      transform: translateX(-24px);
+      max-height: var(--leave-h, 8rem);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-24px);
+      max-height: 0;
+      margin-block: 0;
+      padding-block: 0;
+    }
+  }
+  @keyframes -global-m-dialog {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes -global-m-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
   /* Edit forms. */
   :global(.grow-input) {
     flex: 1;
