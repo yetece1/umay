@@ -234,6 +234,9 @@
   :global(:root[data-decor="lively"]) .urgent {
     animation: pulse 1s ease-in-out infinite;
   }
+  :global(:root[data-hidden]) .urgent {
+    animation-play-state: paused;
+  }
   @keyframes pulse {
     50% {
       opacity: 0.45;

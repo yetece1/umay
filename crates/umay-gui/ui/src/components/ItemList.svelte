@@ -55,7 +55,7 @@
       staggering = false;
       clearTimeout(staggerTimer);
     }
-    if (waiting && items.length > 0) {
+    if (waiting && !loading && items.length > 0) {
       waiting = false;
       staggering = motionAllowed();
       staggerTimer = setTimeout(() => (staggering = false), 1000);

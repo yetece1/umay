@@ -142,11 +142,14 @@
 
   // The detail of an item just saved glows once; any other pick clears it.
   let glowId = $state<string | null>(null);
+  let glowTimer: ReturnType<typeof setTimeout> | undefined;
 
   function saved(id: string): void {
     closeForm();
     selectedId = id;
     glowId = id;
+    clearTimeout(glowTimer);
+    glowTimer = setTimeout(() => (glowId = null), 1000);
     void load();
   }
 
@@ -302,6 +305,7 @@
 
   onDestroy(() => {
     clearTimeout(leaveTimer);
+    clearTimeout(glowTimer);
     cancelDebounce();
     // A list reply that arrives after unmount no longer matches and is dropped.
     generation++;
@@ -405,7 +409,7 @@
               itemId={selectedId}
               glow={glowId === selectedId}
               onchanged={() => void load()}
-              onedit={(v) => (editing = { edit: v })}
+              onedit={(v) => ((glowId = null), (editing = { edit: v }))}
               onstatechanged={stateChanged}
               {onnotices}
             />

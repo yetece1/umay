@@ -828,6 +828,7 @@
      set `--leave-h` to the row's height (default 8rem) for a tight collapse. */
   :global(:root[data-decor="lively"] .m-leave) {
     overflow: hidden;
+    pointer-events: none;
     animation: m-leave calc(var(--t-mid) + var(--t-fast)) var(--ease) both;
   }
   /* A revealed value comes into focus (only the already-revealed text). */

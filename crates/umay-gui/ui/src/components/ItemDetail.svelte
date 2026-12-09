@@ -161,7 +161,7 @@
 </script>
 
 <section class="detail" aria-busy={loading}>
-<div class="readable m-enter">
+<div class="readable" class:m-enter={item !== null}>
     {#if item === null}
       {#if error !== null}
         <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>

@@ -123,8 +123,6 @@
     display: flex;
     flex: 1;
     max-width: 16rem;
-  }
-  .bar {
     height: 6px;
     border-radius: 3px;
     background: var(--line);
@@ -137,6 +135,8 @@
     background: var(--danger);
     transform: scaleX(var(--fill, 0));
     transform-origin: left;
+  }
+  :global(:root[data-decor="lively"]) .fill {
     transition: transform var(--t-mid) var(--ease);
   }
   .s2 .fill {
