@@ -22,6 +22,24 @@ export function motionAllowed(): boolean {
   const decor: Decoration =
     document.documentElement.dataset.decor === "lively" ? "lively" : "calm";
   const reduced =
-    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
   return mayAnimate(decor, reduced);
+}
+
+/** Length of the vault switch sweep (CSS uses the same value). */
+export const SWEEP_MS = 620;
+const SWEEP_TTL_MS = 3000;
+let sweepAskedAt: number | null = null;
+
+/** Marks that the next vault screen to mount follows a vault switch. */
+export function requestSweep(now: number = Date.now()): void {
+  sweepAskedAt = now;
+}
+
+/** True once per request, and only shortly after it (never a stale one). */
+export function takeSweep(now: number = Date.now()): boolean {
+  const asked = sweepAskedAt;
+  sweepAskedAt = null;
+  return asked !== null && now - asked >= 0 && now - asked <= SWEEP_TTL_MS;
 }

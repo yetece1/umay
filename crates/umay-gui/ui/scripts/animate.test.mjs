@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mayAnimate, motionAllowed, staggerDelay } from "../src/lib/animate.ts";
+import { mayAnimate, motionAllowed, requestSweep, staggerDelay, takeSweep } from "../src/lib/animate.ts";
 
 test("staggerDelay steps by 40 ms and caps at 400 ms", () => {
   assert.equal(staggerDelay(0), 0);
@@ -21,4 +21,13 @@ test("mayAnimate only when lively and motion is not reduced", () => {
 
 test("motionAllowed is false without a document", () => {
   assert.equal(motionAllowed(), false);
+});
+
+test("a sweep request is taken once and expires", () => {
+  assert.equal(takeSweep(0), false);
+  requestSweep(1000);
+  assert.equal(takeSweep(1500), true);
+  assert.equal(takeSweep(1600), false);
+  requestSweep(1000);
+  assert.equal(takeSweep(5000), false);
 });

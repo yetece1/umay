@@ -24,7 +24,9 @@
     type Message,
     type Screen,
   } from "../lib/state";
+  import { motionAllowed, requestSweep, SWEEP_MS, takeSweep } from "../lib/animate";
   import ConfirmDialog from "../components/ConfirmDialog.svelte";
+  import Emblem from "../components/Emblem.svelte";
   import ItemDetail from "../components/ItemDetail.svelte";
   import ItemForm from "../components/ItemForm.svelte";
   import ItemList from "../components/ItemList.svelte";
@@ -70,6 +72,36 @@
   let view = $state<ListView>("all");
   // A tool or the settings replace the list and detail panes while shown.
   let screen = $state<Screen>("items");
+
+  // Screen changes replay the entrance (never the first screen: the unlock
+  // animation covers that). Only the screen identity counts, so unrelated
+  // updates never remount a stateful screen.
+  let lastScreen: Screen = "items";
+  let screenChanges = $state(0);
+  $effect.pre(() => {
+    if (screen !== lastScreen) {
+      lastScreen = screen;
+      screenChanges += 1;
+    }
+  });
+
+  // The wing sweep after a vault switch. Restarting removes the marker,
+  // forces a reflow and sets it again, so quick switches never stack.
+  let sweepEl = $state<HTMLElement | null>(null);
+  let sweepTimer: ReturnType<typeof setTimeout> | undefined;
+  function playSweep(): void {
+    if (!sweepEl) return;
+    clearTimeout(sweepTimer);
+    delete sweepEl.dataset.sweep;
+    void sweepEl.offsetWidth;
+    sweepEl.dataset.sweep = "";
+    const el = sweepEl;
+    sweepTimer = setTimeout(() => delete el.dataset.sweep, SWEEP_MS);
+  }
+  onMount(() => {
+    if (takeSweep() && motionAllowed()) playSweep();
+  });
+  onDestroy(() => clearTimeout(sweepTimer));
   let query = $state("");
   let rows = $state<ItemSummary[]>([]);
   let loading = $state(false);
@@ -214,6 +246,8 @@
     listError = null;
     try {
       if (await selectVault(id)) {
+        // The new vault screen sweeps the wings across once it mounts.
+        requestSweep();
         await onswitched();
       } else {
         onneedsunlock(id);
@@ -287,6 +321,8 @@
       </aside>
     {/if}
 
+    {#key screen}
+    <div class="screen" class:m-enter={screenChanges > 0}>
     {#if screen === "generator"}
       <GeneratorTool {vaultId} />
     {:else if screen === "audit"}
@@ -347,6 +383,13 @@
         {/if}
       </div>
     {/if}
+    </div>
+    {/key}
+
+    <!-- Decorative; shown only while data-sweep is set (playSweep). -->
+    <div class="sweep" bind:this={sweepEl} aria-hidden="true">
+      <div class="sweep-emblem"><Emblem size="xl" state="open" /></div>
+    </div>
   </div>
 </div>
 
@@ -360,3 +403,38 @@
     oncancel={() => (pendingLeave = null)}
   />
 {/if}
+
+<style>
+  /* Wraps whichever screen is shown so its entrance can replay. */
+  .screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The vault switch sweep: wings pass over the content for --sweep. */
+  .sweep {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .sweep:global([data-sweep]) {
+    display: flex;
+    animation: sweep-veil 620ms var(--ease) both;
+  }
+  @keyframes sweep-veil {
+    0% {
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+</style>

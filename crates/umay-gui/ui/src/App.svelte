@@ -446,6 +446,7 @@
     height: 100%;
   }
   :global(.content) {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -477,6 +478,7 @@
 
   /* Sidebar. */
   :global(.sidebar) {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.15rem;

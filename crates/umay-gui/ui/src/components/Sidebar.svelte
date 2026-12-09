@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { VaultDto } from "../lib/api";
   import { i18n, type MessageKey } from "../lib/i18n";
   import { LIST_VIEWS, type ListView, type Screen } from "../lib/state";
@@ -58,9 +59,58 @@
   ];
 
   const tool = $derived(screen !== "items");
+
+  // One sliding highlight follows the chosen view, tool or settings entry
+  // (`data-slide`); the vault list keeps its own selected look. Plain
+  // `.selected` styling stays the indicator when it is not shown (Calm).
+  let nav = $state<HTMLElement | null>(null);
+  let slideY = $state(0);
+  let slideH = $state(0);
+  let placed = $state(false);
+  let animated = $state(false);
+
+  function place(): void {
+    const active = nav?.querySelector<HTMLElement>('[data-slide][aria-current="true"]');
+    if (!active) {
+      placed = false;
+      return;
+    }
+    slideY = active.offsetTop;
+    slideH = active.offsetHeight;
+    placed = true;
+  }
+
+  // After the DOM follows the active entry (and when the list of vaults or
+  // the language changes the layout).
+  $effect(() => {
+    void [view, screen, vaults.length, $i18n];
+    place();
+  });
+
+  // The first position must not slide in from the top.
+  $effect(() => {
+    if (!placed || animated) return;
+    const frame = requestAnimationFrame(() => (animated = true));
+    return () => cancelAnimationFrame(frame);
+  });
+
+  onMount(() => {
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  });
 </script>
 
-<nav class="sidebar" aria-label={$i18n.t("sidebar.label")}>
+<nav class="sidebar" aria-label={$i18n.t("sidebar.label")} bind:this={nav}>
+  <span
+    class="indicator"
+    class:on={placed}
+    class:animated
+    aria-hidden="true"
+    style:transform="translateY({slideY}px)"
+    style:height="{slideH}px"
+  ></span>
   <div class="brand">
     <Emblem size="m" />
     <span>{$i18n.t("app.title")}</span>
@@ -95,6 +145,7 @@
         <button
           type="button"
           class="nav"
+          data-slide
           class:selected={!tool && v === view}
           aria-current={!tool && v === view}
           onclick={() => onview(v)}
@@ -113,6 +164,7 @@
         <button
           type="button"
           class="nav"
+          data-slide
           class:selected={screen === entry.screen}
           aria-current={screen === entry.screen}
           onclick={() => onscreen(entry.screen)}
@@ -128,6 +180,7 @@
     <button
       type="button"
       class="nav"
+      data-slide
       class:selected={screen === "settings"}
       aria-current={screen === "settings"}
       onclick={() => onscreen("settings")}
@@ -143,6 +196,36 @@
 </nav>
 
 <style>
+  .indicator {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0.6rem;
+    right: 0.6rem;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-s);
+    background: var(--glass);
+    box-shadow: var(--shadow-1);
+    pointer-events: none;
+  }
+  /* Only the lively look slides it; Calm keeps the plain selected style. */
+  :global(:root[data-decor="lively"]) .indicator.on {
+    display: block;
+  }
+  :global(:root[data-decor="lively"]) .indicator.animated {
+    transition:
+      transform var(--t-mid) var(--spring),
+      height var(--t-mid) var(--spring);
+  }
+  :global(:root[data-decor="lively"] .sidebar .indicator.on ~ * button.nav.selected[data-slide]),
+  :global(:root[data-decor="lively"] .sidebar .indicator.on ~ button.nav.selected[data-slide]) {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  :global(.sidebar button.nav) {
+    position: relative;
+  }
   .brand {
     display: flex;
     align-items: center;
