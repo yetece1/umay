@@ -55,6 +55,22 @@ function withDom(origin, inputs, fn, protoSetter = false) {
 
 const O = "https://example.com";
 
+/** Runs `fn` with a matchMedia whose reduced-motion query answers `reduced`. */
+function withMotion(reduced, fn) {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "matchMedia");
+  Object.defineProperty(globalThis, "matchMedia", {
+    value: (q) => ({ matches: reduced && q === "(prefers-reduced-motion: reduce)" }),
+    configurable: true,
+    writable: true,
+  });
+  try {
+    return fn();
+  } finally {
+    if (saved) Object.defineProperty(globalThis, "matchMedia", saved);
+    else delete globalThis.matchMedia;
+  }
+}
+
 function cases(fill, tag) {
   test(tag + "fill_login_form", () => {
     const u = input("text");
@@ -128,6 +144,54 @@ function cases(fill, tag) {
     withDom(O, [a, b, p], () => fill("me", "pw", O));
     assert.equal(a.value, "");
     assert.equal(b.value, "me");
+  });
+
+  test(tag + "flash_once_per_filled_field_only", () => {
+    const calls = [];
+    const mk = (type, name) => {
+      const el = input(type);
+      el.animate = (kf, opts) => calls.push({ name, kf, opts });
+      return el;
+    };
+    const u = mk("text", "u");
+    const p = mk("password", "p");
+    const other = mk("email", "other"); // follows the password field: not filled
+    const off = mk("text", "off");
+    off.disabled = true;
+    withMotion(false, () => withDom(O, [off, u, p, other], () => assert.equal(fill("me", "pw", O), "filled")));
+    assert.deepEqual(calls.map((c) => c.name), ["u", "p"]);
+    assert.equal(calls[0].opts.duration, 700);
+    assert.equal(calls[0].kf[0].boxShadow, "0 0 0 3px #d79a5c");
+    assert.equal(calls[0].kf[1].boxShadow, "0 0 0 3px transparent");
+    for (const c of calls) assert.doesNotMatch(JSON.stringify([c.kf, c.opts]), /me|pw/);
+  });
+
+  test(tag + "flash_skipped_under_reduced_motion", () => {
+    let n = 0;
+    const p = input("password");
+    p.animate = () => n++;
+    withMotion(true, () => withDom(O, [p], () => assert.equal(fill(null, "pw", O), "filled")));
+    assert.equal(n, 0);
+    assert.equal(p.value, "pw");
+  });
+
+  test(tag + "fill_survives_missing_animate_and_matchMedia", () => {
+    const p = input("password"); // no animate
+    withMotion(false, () => withDom(O, [p], () => assert.equal(fill(null, "pw", O), "filled")));
+    assert.equal(p.value, "pw");
+    const q = input("password");
+    q.animate = () => {
+      throw new Error("boom");
+    };
+    withMotion(false, () => withDom(O, [q], () => assert.equal(fill(null, "pw", O), "filled")));
+    assert.equal(q.value, "pw");
+    const r = input("password");
+    r.animate = () => {
+      throw new Error("boom");
+    };
+    // No matchMedia at all (as in the default test environment).
+    withDom(O, [r], () => assert.equal(fill(null, "pw", O), "filled"));
+    assert.equal(r.value, "pw");
   });
 
   test(tag + "fill_prefers_prototype_setter", () => {

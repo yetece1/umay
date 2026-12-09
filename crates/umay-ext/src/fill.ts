@@ -32,6 +32,27 @@ export function fillPage(
     }
   }
 
+  // Everything the flash needs lives here: this function is serialised. The
+  // colour is a literal because the page it lands in has no Umay tokens.
+  const FLASH_COLOR = "#d79a5c";
+  const flash = (el: HTMLInputElement): void => {
+    try {
+      if (typeof el.animate !== "function") return;
+      if (
+        typeof globalThis.matchMedia === "function" &&
+        globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      el.animate(
+        [{ boxShadow: `0 0 0 3px ${FLASH_COLOR}` }, { boxShadow: "0 0 0 3px transparent" }],
+        { duration: 700, easing: "ease-out" },
+      );
+    } catch {
+      // Decoration only: never let it break the fill.
+    }
+  };
+
   const set = (el: HTMLInputElement, value: string): void => {
     // The prototype setter bypasses framework-patched instance properties.
     const proto = globalThis.HTMLInputElement?.prototype;
@@ -40,6 +61,7 @@ export function fillPage(
     else el.value = value;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
+    flash(el);
   };
 
   if (user && username !== null) set(user, username);

@@ -64,7 +64,11 @@
   {:else if phase === "starting"}
     <p class="muted">{t("pair.starting")}</p>
   {:else if phase === "code"}
-    <p class="code" aria-live="polite">{code}</p>
+    <p class="code" role="group" aria-live="polite" aria-label={code}>
+      {#each Array.from(code) as digit, i}
+        <span class="digit" aria-hidden="true" style:--d="{i * 60}ms">{digit}</span>
+      {/each}
+    </p>
     <p>{t("pair.codeHelp")}</p>
   {:else if phase === "paired"}
     <p class="ok" role="status">{t("pair.paired")}</p>
@@ -98,7 +102,7 @@
   }
   .experimental {
     margin-top: 32px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
   }
   .ok {

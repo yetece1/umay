@@ -3,6 +3,7 @@
   import Emblem from "../lib/Emblem.svelte";
   import { t } from "../lib/i18n.ts";
   import type { View, Outcome } from "../lib/messages.ts";
+  import { closeDelay, releaseFeather, staggerDelay } from "../lib/motion.ts";
   import { isObject, send, viewFromReply } from "../lib/ui.ts";
   import type { Match } from "../lib/wire.ts";
 
@@ -37,7 +38,7 @@
   }
   void load();
 
-  function show(outcome: Outcome | null, m: Match, action: Action): void {
+  function show(outcome: Outcome | null, m: Match, action: Action, from?: Element): void {
     notice = null;
     if (outcome === null) {
       notice = t("error.body");
@@ -45,7 +46,8 @@
     }
     switch (outcome.result) {
       case "filled":
-        window.close();
+        // Let the spring-out play; only success closes, notices stay visible.
+        setTimeout(() => window.close(), closeDelay());
         return;
       case "nothing":
         notice = t("outcome.nothing");
@@ -58,6 +60,7 @@
         return;
       case "copied":
         notice = t("outcome.copied", { secs: outcome.clearSecs });
+        if (from) releaseFeather(from);
         return;
       case "copy_unavailable":
         notice = t("outcome.copyUnavailable");
@@ -84,7 +87,7 @@
     show(await request({ kind: "fill", vaultId: m.vaultId, itemId: m.itemId, allowHttp }), m, "fill");
   }
 
-  async function copy(m: Match, field: Field): Promise<void> {
+  async function copy(m: Match, field: Field, from: Element): Promise<void> {
     // Consent is per action: arming Fill never carries over to Copy.
     if (m.downgrade && !armed(m, field)) {
       consent = { key: rowKey(m), action: field };
@@ -92,7 +95,7 @@
     }
     const allowHttp = armed(m, field);
     consent = null;
-    show(await request({ kind: "copy", vaultId: m.vaultId, itemId: m.itemId, allowHttp, field }), m, field);
+    show(await request({ kind: "copy", vaultId: m.vaultId, itemId: m.itemId, allowHttp, field }), m, field, from);
   }
 
   async function connect(): Promise<void> {
@@ -102,7 +105,7 @@
 </script>
 
 <main>
-  <header class="brand">
+  <header class="brand" class:float={view !== null && view.state === "locked"}>
     <Emblem size={28} />
     <span class="name">{t("app.title")}</span>
   </header>
@@ -132,9 +135,9 @@
     {#if view.matches.length === 0}
       <p class="muted">{t("list.empty")}</p>
     {/if}
-    <ul>
-      {#each view.matches as m (rowKey(m))}
-        <li>
+    <ul class="m-stagger">
+      {#each view.matches as m, i (rowKey(m))}
+        <li style:--d="{staggerDelay(i)}ms">
           <div class="head">
             <div class="text">
               <strong>{m.title}</strong>
@@ -149,10 +152,10 @@
             <p class="warn">{t("row.downgrade")}</p>
           {/if}
           <div class="actions">
-            <button onclick={() => copy(m, "username")}>{armed(m, "username") ? t("row.copyAnyway") : t("row.copyUser")}</button>
-            <button onclick={() => copy(m, "password")}>{armed(m, "password") ? t("row.copyAnyway") : t("row.copyPassword")}</button>
+            <button onclick={(e) => copy(m, "username", e.currentTarget)}>{armed(m, "username") ? t("row.copyAnyway") : t("row.copyUser")}</button>
+            <button onclick={(e) => copy(m, "password", e.currentTarget)}>{armed(m, "password") ? t("row.copyAnyway") : t("row.copyPassword")}</button>
             {#if m.hasTotp}
-              <button onclick={() => copy(m, "totp")}>{armed(m, "totp") ? t("row.copyAnyway") : t("row.copyCode")}</button>
+              <button onclick={(e) => copy(m, "totp", e.currentTarget)}>{armed(m, "totp") ? t("row.copyAnyway") : t("row.copyCode")}</button>
             {/if}
           </div>
         </li>
@@ -182,16 +185,16 @@
   }
   .name {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
   }
   .experimental {
     margin: 12px 0 0;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
   }
   h1 {
-    font-size: 15px;
+    font-size: 16px;
     margin: 0 0 8px;
     overflow-wrap: anywhere;
   }
@@ -232,7 +235,7 @@
     color: var(--muted);
   }
   .small {
-    font-size: 12px;
+    font-size: 13px;
   }
   .warn {
     background: var(--soft);
@@ -240,7 +243,7 @@
     color: var(--warn);
     border-radius: var(--radius-s);
     padding: 6px 8px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .notice {
     border-top: 1px solid var(--line);
