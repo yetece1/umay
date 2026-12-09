@@ -18,6 +18,8 @@
   --radius-l: 22px;
   --blur: 14px;
   --ease: cubic-bezier(.2,.8,.2,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --stagger-step: 40ms;
   --t-fast: 150ms;
   --t-mid: 300ms;
   --t-wing: 480ms;

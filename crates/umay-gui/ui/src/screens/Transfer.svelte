@@ -457,7 +457,7 @@
 {/snippet}
 
 <section class="detail transfer-screen">
-  <div class="inner">
+  <div class="inner readable">
     <h2>{$i18n.t("transfer.title", { name: vaultName })}</h2>
 
     <!-- Import -->

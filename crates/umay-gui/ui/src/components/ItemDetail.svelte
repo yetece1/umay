@@ -158,6 +158,7 @@
 </script>
 
 <section class="detail" aria-busy={loading}>
+<div class="readable">
   {#if item === null}
     {#if error !== null}
       <p class="error" role="alert">{$i18n.t(error.key, error.params)}</p>
@@ -419,6 +420,7 @@
       {/if}
     </footer>
   {/if}
+</div>
 </section>
 
 <style>

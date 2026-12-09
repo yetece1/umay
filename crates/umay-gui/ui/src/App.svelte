@@ -306,7 +306,7 @@
     margin: 0;
     color: var(--ink);
     font-family: var(--font);
-    font-size: 14px;
+    font-size: 15px;
   }
   :global(:focus-visible) {
     outline: 2px solid var(--focus);
@@ -462,6 +462,11 @@
   :global(.banner h2) {
     font-size: 1rem;
     margin: 0;
+  }
+  :global(.readable) {
+    max-width: 48rem;
+    margin-inline: auto;
+    width: 100%;
   }
   :global(.panes) {
     display: grid;

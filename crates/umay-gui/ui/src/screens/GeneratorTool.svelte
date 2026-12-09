@@ -15,7 +15,7 @@
 </script>
 
 <section class="detail tool-screen">
-  <div class="inner">
+  <div class="inner readable">
     <h2>{$i18n.t("tool.generator")}</h2>
     <div class="card">
       <Generator {vaultId} />

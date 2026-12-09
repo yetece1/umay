@@ -389,7 +389,7 @@
 </script>
 
 <section class="detail settings-screen">
-  <div class="inner">
+  <div class="inner readable">
     {#if panel === "create"}
       <CreateVault newProfile={false} oncancel={() => (panel = null)} ondone={panelDone} onerror={panelFailed} />
     {:else if panel === "add"}
