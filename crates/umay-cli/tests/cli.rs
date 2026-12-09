@@ -1846,17 +1846,29 @@ impl BrowserHome {
 
     /// Runs `exe browser <args>` with this home and no `XDG_CONFIG_HOME`.
     fn run_exe(&self, exe: &Path, args: &[&str]) -> Output {
-        Command::new(exe)
-            .arg("browser")
-            .args(args)
-            .env("HOME", &self.home)
-            .env_remove("XDG_CONFIG_HOME")
-            .env("UMAY_STATE_DIR", self.e.root.join("state-a"))
-            .env("UMAY_SECRET_STORE", "file")
-            .env("UMAY_INSECURE_TEST_KDF", "1")
-            .stdin(Stdio::null())
-            .output()
-            .unwrap()
+        // A freshly copied binary can fail with ETXTBSY for a moment: another
+        // test thread's fork may still hold the copy's write descriptor
+        // until its exec. Retry briefly instead of failing.
+        let mut tries = 0;
+        loop {
+            let run = Command::new(exe)
+                .arg("browser")
+                .args(args)
+                .env("HOME", &self.home)
+                .env_remove("XDG_CONFIG_HOME")
+                .env("UMAY_STATE_DIR", self.e.root.join("state-a"))
+                .env("UMAY_SECRET_STORE", "file")
+                .env("UMAY_INSECURE_TEST_KDF", "1")
+                .stdin(Stdio::null())
+                .output();
+            match run {
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && tries < 50 => {
+                    tries += 1;
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                other => return other.unwrap(),
+            }
+        }
     }
 
     fn ok(&self, args: &[&str]) -> String {
