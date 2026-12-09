@@ -534,6 +534,49 @@ Import preview and Recovery Kit:
       (no light grey text, no glass background).
 - [ ] The same QR check for `umay init` / the CLI kit save.
 
+## Motion and layout
+
+Not run by an agent: no check below was done in a live window. Use a throwaway
+state directory as in "Onboarding". Run the motion lines under "Lively",
+"Calm" and with the OS reduce-motion setting on.
+
+Motion:
+
+- [ ] "Lively": switching screens, opening dialogs, list rows appearing and
+      the generator output all move softly (short fade or slide). Nothing
+      blocks input while it moves.
+- [ ] "Calm": the same actions change instantly or with a plain fade; no
+      slide, no stagger.
+- [ ] OS reduce-motion on, with "Lively": no animation at all. Toggle it
+      while the app is open: it re-applies live.
+- [ ] Copy a password: a feather rises from the copy button and a check mark
+      appears; under "Calm" or reduce-motion only the check mark shows.
+- [ ] Unlock a vault with many items: the list sweeps in once, not on every
+      keystroke of a search.
+- [ ] An empty vault: the emblem breathes slowly; it stops under "Calm" and
+      reduce-motion.
+
+Layout and text:
+
+- [ ] Full screen at 1920x1080: the list and the detail pane use the width
+      sensibly, nothing stretches into very long lines, no large empty areas.
+- [ ] A 1280x720 window: no horizontal scroll, nothing is cut off, the
+      sidebar, list and detail pane all remain usable.
+- [ ] Settings > Vaults at a narrow window width: each vault row wraps its
+      buttons below the name instead of overflowing.
+- [ ] Text is comfortably readable at the default size in both themes; no
+      label is clipped by the slightly larger text (check buttons, tabs,
+      the unlock screen, dialogs; Turkish and English).
+
+Locking:
+
+- [ ] KDE: with the app open on a vault list, lock the screen (Meta+L) and
+      unlock the session: the app shows the unlock screen by itself, without
+      any click.
+- [ ] With the window in the background, let the vault lock (`umay lock` or
+      the idle timeout), then bring the window to the front: it shows the
+      unlock screen, not a stale vault list or an error.
+
 ## macOS (later)
 
 - [ ] Every Linux line above, with the Keychain Secret Key store.

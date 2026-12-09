@@ -114,6 +114,31 @@ Linux, 2026-12-08, isolated profiles, real native host and agent:
 - [ ] The popup follows the OS theme (it has no own setting); locked, no-match
       and punycode-warning states are readable in both.
 
+## Motion and layout
+
+Not run by an agent. Use a throwaway state directory and a clean browser
+profile as in "Setup". Repeat in Chromium and Firefox.
+
+- [ ] Open the popup: the brand and the match rows appear with a short
+      stagger. With the OS reduce-motion setting on, nothing animates.
+- [ ] Locked state: the emblem floats gently; it is still under reduce-motion.
+- [ ] Press Fill on a login form: the filled fields flash briefly, then the
+      popup closes after a short pause. A failure notice (nothing to fill,
+      origin changed) keeps the popup open.
+- [ ] While the popup is closing after a fill, pressing another button does
+      nothing.
+- [ ] Copy username, password or code: a feather rises from the pressed
+      button and a check mark appears next to the notice; the clipboard is
+      cleared after the stated time.
+- [ ] Pairing page: the six code digits appear one after another. A screen
+      reader announces the code once, as a whole (no digit-by-digit
+      repeat).
+- [ ] The popup and the pairing page text is comfortably readable at the
+      default zoom (slightly larger than before); nothing is clipped in
+      English or Turkish.
+- [ ] The pairing page in a full-screen 1920x1080 browser window and in a
+      1280x720 window: the content stays centred in a readable column.
+
 ## Still open
 
 - macOS and Windows, all browsers (Windows: the clipboard helper surviving
