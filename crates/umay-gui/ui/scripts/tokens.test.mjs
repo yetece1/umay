@@ -56,7 +56,8 @@ const radiusAllow = new Set([
 test("no bare pixel border-radius in .svelte files", () => {
   const bad = [];
   for (const f of walk(root)) {
-    const rel = f.slice(root.length + 1);
+    // Forward slashes on every platform, so the allow list matches on Windows.
+    const rel = f.slice(root.length + 1).replaceAll("\\", "/");
     readFileSync(f, "utf8").split("\n").forEach((line, i) => {
       const m = /border-radius:\s*(\d+px)\b/.exec(line);
       if (m && !radiusAllow.has(m[1]) && !radiusAllow.has(`${rel}:${m[1]}`)) {
