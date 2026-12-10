@@ -64,6 +64,13 @@
   });
   onDestroy(() => clearTimeout(staggerTimer));
 
+  // The leaving row's height when it starts to leave, so the collapse is tight.
+  const rowEls: Record<string, HTMLElement | undefined> = {};
+  let leaveH = $state<number | null>(null);
+  $effect(() => {
+    leaveH = leavingId === null ? null : (rowEls[leavingId]?.offsetHeight ?? null);
+  });
+
   function rowEnded(e: AnimationEvent): void {
     if (e.target === e.currentTarget && e.animationName === "m-leave") onleft?.();
   }
@@ -137,7 +144,7 @@
   {/if}
 
   {#if items.length === 0}
-    {#if !loading && emptyKey === "list.empty"}
+    {#if !loading && error === null && emptyKey === "list.empty"}
       <div class="empty-emblem"><Emblem size="xl" breathe /></div>
     {/if}
     <p class="empty dim">{$i18n.t(loading ? "loading" : emptyKey)}</p>
@@ -147,6 +154,8 @@
         {@const title = shownTitle(item.title)}
         <li
           class:m-leave={item.id === leavingId}
+          style:--leave-h={item.id === leavingId && leaveH !== null ? `${leaveH}px` : null}
+          bind:this={rowEls[item.id]}
           style:--d="{staggerDelay(index)}ms"
           onanimationend={rowEnded}
         >

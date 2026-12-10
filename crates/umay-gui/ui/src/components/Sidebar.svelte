@@ -98,6 +98,9 @@
     if (!nav || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(place);
     observer.observe(nav);
+    // Buttons can move without the nav resizing (a wrapped vault name, a
+    // badge), so the lists and the bottom group are watched as well.
+    for (const el of nav.querySelectorAll("ul, .bottom")) observer.observe(el);
     return () => observer.disconnect();
   });
 </script>
@@ -215,8 +218,7 @@
   :global(:root[data-decor="lively"]) .indicator.animated {
     transition: transform var(--t-mid) var(--spring);
   }
-  :global(:root[data-decor="lively"] .sidebar .indicator.on ~ * button.nav.selected[data-slide]),
-  :global(:root[data-decor="lively"] .sidebar .indicator.on ~ button.nav.selected[data-slide]) {
+  :global(:root[data-decor="lively"] .sidebar .indicator.on ~ * button.nav.selected[data-slide]) {
     background: none;
     border-color: transparent;
     box-shadow: none;

@@ -168,11 +168,18 @@
   let leavingId = $state<string | null>(null);
   let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
+  let settling = false;
+
   function finishLeave(): void {
     clearTimeout(leaveTimer);
-    if (leavingId === null) return;
-    leavingId = null;
-    void load();
+    if (leavingId === null || settling) return;
+    // The row stays hidden until the reload settles, or it would flash back.
+    const id = leavingId;
+    settling = true;
+    void load().finally(() => {
+      settling = false;
+      if (leavingId === id) leavingId = null;
+    });
   }
 
   function stateChanged(op: StateOp): void {
@@ -180,7 +187,7 @@
     if (op === "delete") {
       selectedId = null;
     }
-    if (id === null || !motionAllowed()) {
+    if (id === null || settling || !motionAllowed()) {
       void load();
       return;
     }
@@ -353,70 +360,70 @@
 
     {#key screen}
     <div class="screen" class:m-enter={screenChanges > 0}>
-    {#if screen === "generator"}
-      <GeneratorTool {vaultId} />
-    {:else if screen === "audit"}
-      <Audit {vaultId} onedit={editFromTool} {onnotices} />
-    {:else if screen === "transfer"}
-      <!-- An import changed the items: the list is read again for when it is shown. -->
-      <Transfer {vaultId} {vaultName} onimported={() => void load()} {onnotices} />
-    {:else if screen === "settings"}
-      <Settings
-        {vaultId}
-        vaults={status.vaults}
-        kitPending={status.kitPending}
-        {onnotices}
-        {onvaultschanged}
-      />
-    {:else}
-      <div class="panes">
-        <ItemList
-          {items}
-          {selectedId}
-          {query}
-          {loading}
-          error={listError}
-          {emptyKey}
-          epoch={`${vaultId}:${view}`}
-          {leavingId}
-          onleft={finishLeave}
-          onquery={setQuery}
-          onselect={(id) => leaveForm(() => ((selectedId = id), (glowId = null)))}
-          onrefresh={() => void load()}
-          onnew={view === "trash" ? undefined : (kind) => leaveForm(() => (editing = { new: kind }))}
+      {#if screen === "generator"}
+        <GeneratorTool {vaultId} />
+      {:else if screen === "audit"}
+        <Audit {vaultId} onedit={editFromTool} {onnotices} />
+      {:else if screen === "transfer"}
+        <!-- An import changed the items: the list is read again for when it is shown. -->
+        <Transfer {vaultId} {vaultName} onimported={() => void load()} {onnotices} />
+      {:else if screen === "settings"}
+        <Settings
+          {vaultId}
+          vaults={status.vaults}
+          kitPending={status.kitPending}
+          {onnotices}
+          {onvaultschanged}
         />
+      {:else}
+        <div class="panes">
+          <ItemList
+            {items}
+            {selectedId}
+            {query}
+            {loading}
+            error={listError}
+            {emptyKey}
+            epoch={`${vaultId}:${view}`}
+            {leavingId}
+            onleft={finishLeave}
+            onquery={setQuery}
+            onselect={(id) => leaveForm(() => ((selectedId = id), (glowId = null)))}
+            onrefresh={() => void load()}
+            onnew={view === "trash" ? undefined : (kind) => leaveForm(() => (editing = { new: kind }))}
+          />
 
-        {#if editing !== null}
-          {#key editing}
-            <ItemForm
-              {vaultId}
-              mode={editing}
-              bind:dirty={formDirty}
-              onsaved={saved}
-              oncancel={closeForm}
-              onrefresh={() => void load()}
-              {onnotices}
-            />
-          {/key}
-        {:else if selectedId === null}
-          <section class="detail empty">
-            <p class="dim">{$i18n.t("detail.none")}</p>
-          </section>
-        {:else}
-          {#key selectedId}
-            <ItemDetail
-              {vaultId}
-              itemId={selectedId}
-              glow={glowId === selectedId}
-              onchanged={() => void load()}
-              onedit={(v) => ((glowId = null), (editing = { edit: v }))}
-              onstatechanged={stateChanged}
-              {onnotices}
-            />
-          {/key}
-        {/if}
-      </div>
-    {/if}
+          {#if editing !== null}
+            {#key editing}
+              <ItemForm
+                {vaultId}
+                mode={editing}
+                bind:dirty={formDirty}
+                onsaved={saved}
+                oncancel={closeForm}
+                onrefresh={() => void load()}
+                {onnotices}
+              />
+            {/key}
+          {:else if selectedId === null}
+            <section class="detail empty">
+              <p class="dim">{$i18n.t("detail.none")}</p>
+            </section>
+          {:else}
+            {#key selectedId}
+              <ItemDetail
+                {vaultId}
+                itemId={selectedId}
+                glow={glowId === selectedId}
+                onchanged={() => void load()}
+                onedit={(v) => ((glowId = null), (editing = { edit: v }))}
+                onstatechanged={stateChanged}
+                {onnotices}
+              />
+            {/key}
+          {/if}
+        </div>
+      {/if}
     </div>
     {/key}
 

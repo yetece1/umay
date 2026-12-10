@@ -106,7 +106,7 @@
     copiedSecs = null;
     try {
       copiedSecs = (await copyField(vaultId, itemId, revision, { field: "totp" })).clearAfterSecs;
-      if (copyButton !== null) releaseFeather(copyButton);
+      if (!destroyed && copyButton !== null) releaseFeather(copyButton);
     } catch (e) {
       if (destroyed) {
         return;

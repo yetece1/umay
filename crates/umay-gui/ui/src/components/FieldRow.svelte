@@ -90,7 +90,7 @@
     copiedSecs = null;
     try {
       copiedSecs = (await copyField(vaultId, itemId, revision, field)).clearAfterSecs;
-      if (copyButton !== null) releaseFeather(copyButton);
+      if (!destroyed && copyButton !== null) releaseFeather(copyButton);
     } catch (e) {
       failed(e);
     } finally {

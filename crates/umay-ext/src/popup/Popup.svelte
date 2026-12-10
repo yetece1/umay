@@ -107,6 +107,7 @@
   }
 
   async function connect(): Promise<void> {
+    if (closing) return;
     await ext.tabs.create({ url: ext.runtime.getURL("pair.html") });
     window.close();
   }
