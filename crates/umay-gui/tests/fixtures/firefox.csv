@@ -1,0 +1,4 @@
+"url","username","password","httpRealm","formActionOrigin","guid","timeCreated","timeLastUsed","timePasswordChanged"
+"https://news.example","ada","FIXTURE-SECRET-firefox-1",,"https://news.example","{f1}","1700000000000","1700000000000","1700000000000"
+"https://wiki.example","ada.w","FIXTURE-SECRET-firefox-2",,"https://wiki.example","{f2}","1700000000000","1700000000000","1700000000000"
+"https://chat.example","ada.c","FIXTURE-SECRET-firefox-3",,"https://chat.example","{f3}","1700000000000","1700000000000","1700000000000"

@@ -1,0 +1,390 @@
+name: Release
+
+# Builds every release artifact. Umay has not been independently audited;
+# the packages are experimental and the macOS and Windows ones are unsigned
+# unless the signing secrets below exist.
+#
+# - Tag push `v*`: builds, then creates a DRAFT GitHub release with every
+#   artifact and SHA256SUMS. The maintainer signs SHA256SUMS on their own
+#   machine (scripts/release/sign.sh), uploads SHA256SUMS.minisig and
+#   publishes the draft by hand (docs/RELEASING.md). This workflow never holds
+#   the minisign key and never publishes a release.
+# - workflow_dispatch (any ref, tags included): a dry run. The same builds
+#   run and their files are kept as workflow-run artifacts only; the version
+#   checks, Authenticode, Apple signing and notarization, Firefox signing,
+#   the draft release and the attestations are skipped, so a dry run
+#   contacts no outside service beyond fetching dependencies. Every tag-only step tests `github.event_name == 'push'` as well
+#   as the ref type, so dispatching on a tag does not release either.
+#
+# Secrets (all optional except where noted; none is ever passed to a build
+# step that does not need it):
+#   WEB_EXT_API_KEY, WEB_EXT_API_SECRET  AMO credentials; tag only, to sign
+#                                        the Firefox .xpi (sign-firefox.sh)
+#   WINDOWS_CERTIFICATE (base64 .pfx), WINDOWS_CERTIFICATE_PASSWORD
+#                                        Authenticode slot (not yet verified in CI)
+#   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+#                                        macOS signing + notarization slot;
+#                                        set all of them (only
+#                                        APPLE_CERTIFICATE is tested)
+#                                        (Tauri's own variables; not yet verified in CI)
+#
+# Actions are pinned to a major version like the other workflows; pin them
+# to commit SHAs if wanted. No cache: release builds start clean.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Nothing by default; every job asks for what it needs.
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Pinned release-side tools. SBOM tool versions live in sbom.sh (it refuses
+  # another cargo-cyclonedx); keep CARGO_CYCLONEDX_VERSION equal to it.
+  TAURI_CLI_VERSION: "2.12.5"
+  CARGO_CYCLONEDX_VERSION: "0.5.10"
+  # notices.sh refuses another cargo-about; keep equal to it and to ci.yml.
+  CARGO_ABOUT_VERSION: "0.9.3"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: tag matches the workspace, UI and extension versions
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: scripts/release/check-version.sh "$GITHUB_REF_NAME"
+      # Fails until the Chrome Web Store id is filled in: intended.
+      - name: release Chromium extension id is set
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: scripts/release/check-release-ids.sh
+
+  linux:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            triple: x86_64-unknown-linux-gnu
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            triple: aarch64-unknown-linux-gnu
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: >
+          sudo apt-get update && sudo apt-get install -y pkg-config libdbus-1-dev
+          libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev
+      # The toolchain comes from rust-toolchain.toml.
+      - run: rustup toolchain install && rustup target add "${{ matrix.triple }}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: build the frontend
+        working-directory: crates/umay-gui/ui
+        run: |
+          npm ci
+          npm run build
+      - run: cargo install --locked tauri-cli --version "$TAURI_CLI_VERSION"
+      # package-cli.sh stages the release `umay` (stage-cli.sh) and archives it.
+      - run: scripts/release/package-cli.sh "${{ matrix.triple }}" "$RUNNER_TEMP/out"
+      - run: scripts/release/check-dev-id-refused.sh "crates/umay-gui/binaries/umay-${{ matrix.triple }}"
+      - name: desktop packages
+        working-directory: crates/umay-gui
+        run: >
+          cargo tauri build --config tauri.bundle.conf.json --target "${{ matrix.triple }}"
+          --bundles deb,rpm --features custom-protocol -- --locked
+      - name: collect
+        run: |
+          b=target/${{ matrix.triple }}/release/bundle
+          cp "$b"/deb/*.deb "$b"/rpm/*.rpm "$RUNNER_TEMP/out/"
+          ls -l "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  windows:
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      TRIPLE: x86_64-pc-windows-msvc
+      # Only whether the secret exists; the value goes to the signing step alone.
+      HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+    steps:
+      # The shell scripts must keep LF endings (Git for Windows defaults to CRLF).
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install && rustup target add "$TRIPLE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: build the frontend
+        working-directory: crates/umay-gui/ui
+        run: |
+          npm ci
+          npm run build
+      - run: cargo install --locked tauri-cli --version "$TAURI_CLI_VERSION"
+      - run: scripts/release/package-cli.sh "$TRIPLE" "$RUNNER_TEMP/out"
+      - run: scripts/release/check-dev-id-refused.sh "crates/umay-gui/binaries/umay-$TRIPLE.exe"
+      - name: desktop installer
+        working-directory: crates/umay-gui
+        run: >
+          cargo tauri build --config tauri.bundle.conf.json --target "$TRIPLE"
+          --bundles nsis --features custom-protocol -- --locked
+      # Authenticode slot (tag push only: the timestamp server is an outside
+      # service), not yet verified in CI: signs the installer only (the
+      # executables inside stay unsigned).
+      - name: Authenticode (only with the WINDOWS_CERTIFICATE secret)
+        if: github.event_name == 'push' && github.ref_type == 'tag' && env.HAS_WINDOWS_CERT == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          try {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+            $setup = Get-ChildItem "target\$env:TRIPLE\release\bundle\nsis\*-setup.exe"
+            & $signtool.FullName sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd sha256 /tr http://timestamp.digicert.com /td sha256 $setup.FullName
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          } finally {
+            Remove-Item -Force $pfx
+          }
+      - name: collect
+        run: |
+          cp target/"$TRIPLE"/release/bundle/nsis/*-setup.exe "$RUNNER_TEMP/out/"
+          ls -l "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  macos:
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      TRIPLE: universal-apple-darwin
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # package-cli.sh needs GNU tar (`gtar`).
+      - run: brew install gnu-tar
+      - run: rustup toolchain install && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: build the frontend
+        working-directory: crates/umay-gui/ui
+        run: |
+          npm ci
+          npm run build
+      - run: cargo install --locked tauri-cli --version "$TAURI_CLI_VERSION"
+      # Builds both architectures and joins them with lipo (stage-cli.sh).
+      - run: scripts/release/package-cli.sh "$TRIPLE" "$RUNNER_TEMP/out"
+      - run: scripts/release/check-dev-id-refused.sh "crates/umay-gui/binaries/umay-$TRIPLE"
+      - name: desktop disk image (unsigned)
+        if: "!(github.event_name == 'push' && github.ref_type == 'tag' && env.HAS_APPLE_CERT == 'true')"
+        working-directory: crates/umay-gui
+        run: >
+          cargo tauri build --config tauri.bundle.conf.json --target "$TRIPLE"
+          --bundles dmg --features custom-protocol -- --locked
+      # Signing + notarization slot (tag push only, so a dry run contacts no
+      # outside service; all APPLE_* secrets together), not yet verified in CI: Tauri signs and
+      # notarizes by itself when these variables are set. They are visible to
+      # the whole build of this step (build scripts included).
+      - name: desktop disk image (signed and notarized)
+        if: github.event_name == 'push' && github.ref_type == 'tag' && env.HAS_APPLE_CERT == 'true'
+        working-directory: crates/umay-gui
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: >
+          cargo tauri build --config tauri.bundle.conf.json --target "$TRIPLE"
+          --bundles dmg --features custom-protocol -- --locked
+      - name: collect
+        run: |
+          cp target/"$TRIPLE"/release/bundle/dmg/*.dmg "$RUNNER_TEMP/out/"
+          ls -l "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  extension:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      HAS_AMO: ${{ secrets.WEB_EXT_API_KEY != '' && secrets.WEB_EXT_API_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      # The Web Store upload: dist/chromium without the dev `key`
+      # (npm run build:store); zipped with manifest.json at the root.
+      - name: Chromium (Chrome Web Store zip)
+        working-directory: crates/umay-ext
+        run: |
+          npm ci
+          npm run check
+          npm run build:store
+          version=$(node -p 'require("./package.json").version')
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 -I ../../scripts/release/zip-deterministic.py \
+            "$RUNNER_TEMP/out/umay-ext-$version-chromium.zip" "$(git log -1 --format=%ct)" dist/chromium .
+          python3 -I -m zipfile -l "$RUNNER_TEMP/out/umay-ext-$version-chromium.zip"
+      # Signed by AMO as an unlisted add-on: tag only, and only with the AMO
+      # secrets. An unsigned Firefox build is not a release artifact.
+      # sign-firefox.sh rebuilds dist/ itself, without the credentials.
+      - name: Firefox (AMO-signed .xpi)
+        if: github.event_name == 'push' && github.ref_type == 'tag' && env.HAS_AMO == 'true'
+        working-directory: crates/umay-ext
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          scripts/sign-firefox.sh
+          version=$(node -p 'require("./package.json").version')
+          set -- web-ext-artifacts/*.xpi
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "error: expected exactly one .xpi in web-ext-artifacts/" >&2
+            exit 1
+          fi
+          cp "$1" "$RUNNER_TEMP/out/umay-ext-$version-firefox.xpi"
+      - name: no Firefox file without AMO secrets
+        if: github.event_name == 'push' && github.ref_type == 'tag' && env.HAS_AMO != 'true'
+        run: |
+          echo "::warning::no AMO secrets: no Firefox .xpi in this release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  sbom:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - run: cargo install --locked cargo-cyclonedx --version "$CARGO_CYCLONEDX_VERSION"
+      - run: scripts/release/sbom.sh "$RUNNER_TEMP/out"
+      # The third-party notices, a release file of their own (the committed
+      # copy, which ci.yml keeps current, is what the packages carry).
+      - run: cargo install --locked cargo-about --version "$CARGO_ABOUT_VERSION" --features cli
+      - run: scripts/release/notices.sh "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  # Tag push only: a DRAFT release. Never published here; never signed here.
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [linux, windows, macos, extension, sbom]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: scripts/release/checksums.sh dist
+      - name: draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          **Umay has not been independently audited.** These packages are
+          experimental. Unless noted otherwise, the macOS and Windows packages
+          are not signed by Apple or Microsoft; the README says how to open them.
+
+          Verify the downloads with the minisign public key from the README:
+          `minisign -V -p umay.pub -m SHA256SUMS`, then
+          `sha256sum -c --ignore-missing SHA256SUMS` in the folder with the
+          files you downloaded. The README has the details.
+          EOF
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "Umay $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" dist/*
+
+  # Build provenance for every release file, public repositories only (the
+  # attestation is public too). Tag push only, after the draft exists.
+  attest:
+    if: >
+      github.event_name == 'push' && github.ref_type == 'tag'
+      && github.event.repository.visibility == 'public'
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*

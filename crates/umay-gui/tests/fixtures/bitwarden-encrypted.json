@@ -1,0 +1,9 @@
+{
+  "encrypted": true,
+  "passwordProtected": false,
+  "encKeyValidation_DO_NOT_EDIT": "2.FIXTURE-SECRET-validation|AAAA|BBBB",
+  "folders": [],
+  "items": [
+    { "id": "1", "type": 1, "name": "2.FIXTURE-SECRET-name|AAAA|BBBB", "login": { "password": "2.FIXTURE-SECRET-pw|AAAA|BBBB" } }
+  ]
+}

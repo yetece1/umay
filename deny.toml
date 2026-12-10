@@ -1,0 +1,107 @@
+# cargo-deny policy. Run: `cargo deny check`.
+
+[graph]
+# Run per target with `scripts/deny-all-targets.sh`, not as one combined
+# `cargo deny check`: a combined run keeps every dependency edge that is live on
+# any target, so it joins umay-gui -> tauri (desktop only) with tauri -> reqwest
+# (mobile only) into a path no real target has. The script reads `targets` below.
+all-features = true
+# Only the platforms Umay ships for (docs/THREAT_MODEL.md §9). Dependencies
+# behind other cfgs (e.g. zxcvbn's wasm32-only chrono) are never built.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "aarch64-apple-ios",
+    "aarch64-linux-android",
+    "x86_64-linux-android",
+]
+
+[advisories]
+# Every RustSec advisory (vulnerability, unmaintained, unsound, yanked) fails CI.
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Permissive licenses only. Additions need a written reason in the PR.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "Unicode-3.0",
+    "Zlib",
+    # Boost Software License 1.0: permissive, OSI-approved, no attribution needed
+    # in binaries. Used by clipboard-win and error-code (arboard on Windows).
+    "BSL-1.0",
+    # ISC: MIT-like, permissive. ring, rustls-webpki, untrusted (umay-breach TLS).
+    "ISC",
+    # CDLA-Permissive-2.0: permissive data licence of the Mozilla root
+    # certificates in webpki-roots. Sharing the data requires making the licence
+    # text or its URL available: the text is in THIRD-PARTY-NOTICES.md.
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+# Workspace crates are `publish = false` (licensed MIT OR Apache-2.0).
+private = { ignore = true }
+
+# Per-crate exceptions, not global allows. All arrive with Tauri 2 (umay-gui).
+# MPL-2.0 is file-level copyleft: these crates are used unmodified, so the
+# obligation is to point to their source, done in THIRD-PARTY-NOTICES.md
+# (about.toml accepts the same licences; keep the two in step).
+[[licenses.exceptions]]
+# CSS parsing for Tauri's HTML processing (tauri-utils -> dom_query), build
+# time and proc-macro only; not in the shipped binary.
+crate = "cssparser"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+# Proc-macro of cssparser; build time only.
+crate = "cssparser-macros"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+# Number formatting for cssparser; build time only.
+crate = "dtoa-short"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+# CSS selectors for dom_query (tauri-utils); build time and proc-macro only.
+crate = "selectors"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+# Small Option helper of dirs-sys (dirs, used by tauri and tray-icon at
+# runtime): ships in the umay-gui binary, unmodified.
+crate = "option-ext"
+allow = ["MPL-2.0"]
+[[licenses.exceptions]]
+# Target triple parsing for system-deps (build scripts of the GTK -sys
+# crates on Linux); build time only. The LLVM exception only relaxes
+# Apache-2.0 for binary redistribution.
+crate = "target-lexicon"
+allow = ["Apache-2.0 WITH LLVM-exception"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Path dependencies inside this (unpublished) workspace are fine.
+allow-wildcard-paths = true
+# No HTTP or TLS stack anywhere except umay-breach — THREAT_MODEL B4.
+deny = [
+    { name = "reqwest" },
+    { name = "hyper" },
+    # The HTTP client and TLS stack may only be reached through umay-breach.
+    { name = "ureq", wrappers = ["umay-breach"] },
+    # The agent must never reach the network (THREAT_MODEL A-5): the breach
+    # client may only be a dependency of the CLI and the desktop app, whose
+    # agent code path (`umay __agent`, umay-agent) never calls it. The app
+    # calls it only from `breach_item`/`breach_all`, after consent (B4/G12).
+    { name = "umay-breach", wrappers = ["umay-cli", "umay-gui"] },
+    { name = "rustls", wrappers = ["ureq"] },
+    { name = "openssl" },
+    { name = "openssl-sys" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

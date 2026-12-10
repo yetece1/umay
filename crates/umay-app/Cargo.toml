@@ -1,0 +1,41 @@
+[package]
+name = "umay-app"
+description = "Terminal-free application logic shared by the Umay CLI and desktop app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+umay-crypto.workspace = true
+umay-vault.workspace = true
+umay-sys.workspace = true
+umay-agent.workspace = true
+umay-totp.workspace = true
+umay-gen.workspace = true
+# Import parsers and plaintext export; moved here from umay-cli (same workspace entry).
+umay-import.workspace = true
+# SHA-256 of an import file between preview and import (already in the tree through umay-crypto).
+sha2.workspace = true
+zeroize.workspace = true
+# `ExposeSecret` for the Secret Key text (already in the tree through umay-crypto).
+secrecy.workspace = true
+# Recovery Kit QR code; moved here from umay-cli (same workspace entry, std only).
+qrcode.workspace = true
+# Native messaging JSON messages (already in the tree through umay-import).
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+# Accept the development extension id in release builds too (debug builds
+# always do). For testing a release build locally; never for shipped builds.
+dev-extension-id = []
+
+[dev-dependencies]
+umay-crypto = { workspace = true, features = ["insecure-test-kdf"] }
+# `SecretStore::simulate_unavailable_platform` for the no-keyring tests.
+umay-sys = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

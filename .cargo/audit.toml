@@ -1,0 +1,23 @@
+# cargo-audit configuration. cargo-audit scans the whole lockfile and cannot
+# prune by target, so platform-only findings are listed here with a reason.
+# cargo-deny (deny.toml, `[graph] targets`) still checks every shipped target.
+
+[advisories]
+ignore = [
+    # chrono unmaintained. Pulled only by zxcvbn under cfg(target_arch = "wasm32");
+    # `cargo tree -i chrono --target <t>` is empty for every Umay target.
+    # Remove when zxcvbn drops it or Umay targets wasm.
+    "RUSTSEC-2026-0543",
+    # proc-macro-error unmaintained. Proc-macro of glib-macros 0.18 in the Linux
+    # GTK3 stack that Tauri 2 requires (wry/tao/muda/tray-icon -> gtk 0.18);
+    # build time only. No Tauri 2 release avoids it. Revisit when Tauri moves
+    # to GTK4 (gtk4-rs).
+    "RUSTSEC-2024-0370",
+    # glib 0.18 unsound Iterator/DoubleEndedIterator impls of VariantStrIter
+    # (fixed in glib >= 0.20). Same Linux GTK3 stack required by Tauri 2; no
+    # Tauri 2 release avoids it. Checked 2026-12-01: umay-gui's own code and
+    # every other crate in Cargo.lock never use VariantStrIter or
+    # Variant::array_iter_str (only glib itself defines them). Must stay
+    # unused. Revisit when Tauri moves to GTK4.
+    "RUSTSEC-2024-0429",
+]

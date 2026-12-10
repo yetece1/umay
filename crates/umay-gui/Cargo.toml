@@ -1,0 +1,71 @@
+[package]
+name = "umay-gui"
+description = "Desktop app for the Umay password manager (Tauri)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+name = "umay_gui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "umay-gui"
+path = "src/main.rs"
+
+[features]
+# Forwarded to umay-app: accept the dev extension id in a release build (local testing only).
+dev-extension-id = ["umay-app/dev-extension-id"]
+# Serve the built frontend through Tauri's custom protocol instead of the Vite
+# dev server. Release builds must have it: `cargo tauri build --features
+# custom-protocol` (the CLI itself enables only `tauri/custom-protocol`).
+custom-protocol = ["tauri/custom-protocol"]
+
+# Desktop targets only. Mobile shells come in v2; Tauri depends on reqwest
+# (an HTTP client, banned in deny.toml) unconditionally on Android and iOS,
+# which must be re-evaluated then. On mobile targets this crate builds as an
+# empty stub. tauri-build stays a plain build dependency: it runs on the host
+# (a target cfg would not match the build script's own cfg) and brings no
+# HTTP client; build.rs skips it for mobile targets.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri.workspace = true
+tauri-plugin-dialog.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Already in the tree through umay-crypto (no new crate): to read the held
+# Secret Key's display form when the Recovery Kit is saved as text.
+secrecy.workspace = true
+umay-app.workspace = true
+umay-agent.workspace = true
+# The breach check: the app process holds the HTTP/TLS stack, used
+# only by `breach_item`/`breach_all` after the UI's consent step
+# (THREAT_MODEL B4/G12; deny.toml lists umay-gui as a wrapper).
+umay-breach.workspace = true
+umay-crypto.workspace = true
+umay-gen.workspace = true
+# Already linked through umay-app (no new crate): its format and error types
+# are part of `umay_app::transfer`'s API.
+umay-import.workspace = true
+umay-sys.workspace = true
+umay-vault.workspace = true
+zeroize.workspace = true
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dev-dependencies]
+# A real P-256 key for the pairing tests: what an extension would send.
+p256.workspace = true
+proptest.workspace = true
+serde_json.workspace = true
+umay-breach.workspace = true
+umay-crypto = { workspace = true, features = ["insecure-test-kdf"] }
+# `SecretStore::simulate_unavailable_platform` for the no-keyring test, handed
+# to the core through `TestHooks::secret_store` (tests only).
+umay-sys = { workspace = true, features = ["test-util"] }
+umay-totp.workspace = true
+
+[lints]
+workspace = true

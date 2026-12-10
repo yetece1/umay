@@ -1,0 +1,52 @@
+{
+  "description": "Umay signed extension request (umay-ext-v1). TEST-ONLY private key: the scalar 0x0101..01 is public and must never be used for anything else. Signatures are ECDSA P-256 / SHA-256, raw r||s (WebCrypto format), deterministic per RFC 6979 so the file is reproducible; the first vector has a high-S signature on purpose (WebCrypto does not normalise s). `origin` is the extension identity exactly as the browser passes it to the native host (Chromium chrome-extension://<id>/, Firefox the add-on id), never a page origin.",
+  "layout": [
+    "lp(x) = u32 big-endian byte length of x, then x; strings are UTF-8",
+    "message = DOMAIN || nonce[32] || lp(origin) || op_tag u8 || fields",
+    "matches 0x01: lp(url)",
+    "fill    0x02: vault_id[16] || item_id[16] || allow_http u8 (0|1) || lp(url)",
+    "copy    0x03: vault_id[16] || item_id[16] || allow_http u8 || field u8 (username 1, password 2, totp 3) || lp(url)"
+  ],
+  "domain_hex": "756d61792d6578742d763100",
+  "private_scalar_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+  "public_key_hex": "046ff03b949241ce1dadd43519e6960e0a85b41a69a05c328103aa2bce1594ca163c4f753a55bf01dc53f6c0b0c7eee78b40c6ff7d25a96e2282b989cef71c144a",
+  "vectors": [
+    {
+      "nonce_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "origin": "chrome-extension://abcdefghijklmnopabcdefghijklmnop/",
+      "op": {
+        "type": "matches",
+        "url": "https://login.example.com/signin?next=%2Fhome"
+      },
+      "message_hex": "756d61792d6578742d763100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000346368726f6d652d657874656e73696f6e3a2f2f6162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f702f010000002d68747470733a2f2f6c6f67696e2e6578616d706c652e636f6d2f7369676e696e3f6e6578743d253246686f6d65",
+      "signature_hex": "c7e42a97835d4946a38ac2ee201d3453df10cb4a757642ffbbfb0c5e4ebc0875cd7e088c0658be24e4b23c3810cc6c93cbec70752008bab38f4ec2eea015480c"
+    },
+    {
+      "nonce_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "origin": "umay-extension@umay.app",
+      "op": {
+        "type": "fill",
+        "vault_id_hex": "11111111111111111111111111111111",
+        "item_id_hex": "000102030405060708090a0b0c0d0e0f",
+        "allow_http": false,
+        "url": "https://login.example.com/"
+      },
+      "message_hex": "756d61792d6578742d763100202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f00000017756d61792d657874656e73696f6e40756d61792e6170700211111111111111111111111111111111000102030405060708090a0b0c0d0e0f000000001a68747470733a2f2f6c6f67696e2e6578616d706c652e636f6d2f",
+      "signature_hex": "ca1e2aea3dd5bfcc9e9bea2143e23b764e9c82f850eddd50e6c3ff8fbd19b5881834faca29fb51ca4a346faeb480ac30e83e0b7d492d5964cc4cda92cf7ee994"
+    },
+    {
+      "nonce_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "origin": "chrome-extension://abcdefghijklmnopabcdefghijklmnop/",
+      "op": {
+        "type": "copy",
+        "vault_id_hex": "11111111111111111111111111111111",
+        "item_id_hex": "000102030405060708090a0b0c0d0e0f",
+        "allow_http": true,
+        "field": "totp",
+        "url": "http://例え.jp/ログイン"
+      },
+      "message_hex": "756d61792d6578742d763100404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f000000346368726f6d652d657874656e73696f6e3a2f2f6162636465666768696a6b6c6d6e6f706162636465666768696a6b6c6d6e6f702f0311111111111111111111111111111111000102030405060708090a0b0c0d0e0f01030000001d687474703a2f2fe4be8be381882e6a702fe383ade382b0e382a4e383b3",
+      "signature_hex": "7409a6a56fee4104c6cfb0996c2d3bad303a5fdb4a1e559d4369adae3bd404433317b6ef18d91b6175ac14e671d609e84dccdbe8340b9ff0c18bacee9d63605b"
+    }
+  ]
+}

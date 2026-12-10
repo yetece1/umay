@@ -1,0 +1,59 @@
+[package]
+name = "umay-sys"
+description = "The only crate in Umay that contains unsafe code: process hardening and locked memory"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+# Test-only: `SecretStore::simulate_unavailable_platform`. Never enable outside
+# `[dev-dependencies]`.
+test-util = []
+
+[dependencies]
+zeroize.workspace = true
+# Endpoint name hash (already in the tree through umay-crypto).
+sha2.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+dbus-secret-service.workspace = true
+# logind lock triggers; already in the tree through dbus-secret-service.
+dbus.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework.workspace = true
+# Screen-lock notification; already in the tree through security-framework.
+core-foundation-sys.workspace = true
+# `org.nspasteboard.TransientType` on the general pasteboard (`pasteboard`).
+# Justification: already compiled into every macOS build (arboard, and muda/wry
+# in the desktop app), maintained (madsmtm/objc2), no new transitive crates.
+objc2.workspace = true
+objc2-foundation.workspace = true
+objc2-app-kit.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+# Not `lints.workspace = true`: the workspace forbids `unsafe_code`, and this
+# crate is the single, audited exception. Every other lint matches the workspace.
+[lints.rust]
+missing_docs = "warn"
+unused_must_use = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+module_name_repetitions = "allow"

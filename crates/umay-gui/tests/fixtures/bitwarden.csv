@@ -1,0 +1,3 @@
+folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Work,1,login,Fixture Mail,FIXTURE-SECRET mail note,,0,https://mail.example,ada,FIXTURE-SECRET-bw-csv-1,otpauth://totp/Mail:ada?secret=FIXTURESECRETAB2
+,,note,Fixture Memo,FIXTURE-SECRET memo body,,0,,,,

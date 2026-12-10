@@ -1,0 +1,23 @@
+{
+  "name": "umay-gui-ui",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --fail-on-warnings && tsc --noEmit && node scripts/check-dist.mjs && node --test scripts/patch.test.mjs scripts/duration.test.mjs scripts/secretKey.test.mjs scripts/route.test.mjs scripts/pairing.test.mjs scripts/appearance.test.mjs scripts/contrast.test.mjs scripts/emblem.test.mjs scripts/motion.test.mjs scripts/tokens.test.mjs scripts/i18n.test.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.12.5",
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@tsconfig/svelte": "5.0.9",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}

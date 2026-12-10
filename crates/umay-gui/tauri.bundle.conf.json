@@ -1,0 +1,29 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "nsis", "dmg"],
+    "externalBin": ["binaries/umay"],
+    "resources": { "../../THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md" },
+    "publisher": "Yusuf (yetece1)",
+    "copyright": "Copyright (c) 2026 Yusuf (yetece1)",
+    "license": "MIT OR Apache-2.0",
+    "category": "Utility",
+    "shortDescription": "Local-first, end-to-end encrypted password manager (experimental)",
+    "longDescription": "Umay is an experimental, local-first, end-to-end encrypted password manager. It has not been independently audited. This package contains the desktop app and the umay command-line tool, installed side by side.",
+    "linux": {
+      "deb": {
+        "section": "utils",
+        "depends": ["libdbus-1-3", "libayatana-appindicator3-1"]
+      },
+      "rpm": {
+        "depends": ["libdbus-1.so.3()(64bit)", "libayatana-appindicator3.so.1()(64bit)"]
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}

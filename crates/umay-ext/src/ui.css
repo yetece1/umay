@@ -1,0 +1,106 @@
+/* Kanat look for the popup and the pairing page: the gold accent only, light
+   or dark from the system. Token names and values are copied from the desktop
+   app (crates/umay-gui/ui/src/theme/tokens.css); there are no settings here.
+   Animation is limited to transform and opacity, and none runs under reduced
+   motion. No inline styles: the extension CSP is style-src 'self'. */
+:root {
+  color-scheme: light dark;
+
+  --font: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+
+  --bg: radial-gradient(120% 80% at 50% 0%, #fff7ec, #fbe9e4 45%, #efe4f6);
+  --ink: #4a3b52;
+  --muted: #65566d;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --line: rgba(74, 59, 82, 0.14);
+  --soft: rgba(74, 59, 82, 0.06);
+  --shadow-1: 0 6px 16px -8px rgba(120, 80, 120, 0.22);
+  --shadow-2: 0 14px 30px -12px rgba(120, 80, 120, 0.34);
+
+  --danger: #a32a1f;
+  --on-danger: #ffffff;
+  --warn: #9c3c00;
+  --ok: #1a6340;
+
+  --accent-a: #e9b97a;
+  --accent-b: #d79a5c;
+  --on-accent: #3a2410;
+  --focus: #7a4e1e;
+
+  /* Emblem colours (light: accent wings darkening to the focus tone). */
+  --wing-top: var(--accent-b);
+  --wing-root: var(--focus);
+  --heart: var(--glass-edge);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: radial-gradient(120% 80% at 50% 0%, #3a2c40, #251d2c 45%, #17131d);
+    --ink: #f3e8ee;
+    --muted: #c9bbcb;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-edge: rgba(255, 255, 255, 0.12);
+    --line: rgba(243, 232, 238, 0.14);
+    --soft: rgba(243, 232, 238, 0.06);
+    --shadow-1: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+    --shadow-2: 0 14px 30px -12px rgba(0, 0, 0, 0.62);
+
+    --danger: #ffab96;
+    --on-danger: #2b0d0d;
+    --warn: #f2d65c;
+    --ok: #7fd1a0;
+
+    --accent-a: #f0c98d;
+    --accent-b: #d9a160;
+    --on-accent: #2b1d10;
+    --focus: #f0c98d;
+
+    --wing-top: var(--accent-a);
+    --wing-root: var(--accent-b);
+    --heart: var(--ink);
+  }
+}
+html {
+  background: var(--bg);
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px/1.4 var(--font);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: 4px 10px;
+  background: var(--glass);
+  color: var(--ink);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+button.primary {
+  background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  color: var(--on-accent);
+  border-color: var(--accent-b);
+  font-weight: 600;
+}
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}

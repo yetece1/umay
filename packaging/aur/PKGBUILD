@@ -1,0 +1,87 @@
+# Maintainer: Yusuf (yetece1)
+#
+# Builds Umay from the source tarball of a release tag.
+#
+# Before publishing to the AUR, run `updpkgsums` (the committed checksum is
+# 'SKIP' on purpose: the tag tarball does not exist yet) and
+# `makepkg --printsrcinfo > .SRCINFO`.
+# docs/RELEASING.md lists this in the release checklist.
+#
+# Toolchain: the repository pins Rust 1.100.1 in rust-toolchain.toml. Arch's
+# `cargo` package is not a rustup proxy, so that file is ignored and the
+# system toolchain is used (Arch ships a current stable; the workspace needs
+# 1.90 or later). `rustup` is deliberately not a makedepends: it conflicts
+# with the `rust` package.
+
+pkgname=umay
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Experimental local-first, end-to-end encrypted password manager (CLI and desktop app); not independently audited'
+arch=('x86_64' 'aarch64')
+url='https://github.com/yetece1/umay'
+license=('MIT OR Apache-2.0')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'dbus')
+makedepends=('cargo' 'nodejs' 'npm')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+# Directory the sources unpack to (the tag tarball: umay-<version>).
+_srcdir="$pkgname-$pkgver"
+
+prepare() {
+  cd "$_srcdir"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked
+  (cd crates/umay-gui/ui && npm ci --no-audit --no-fund)
+}
+
+build() {
+  cd "$_srcdir"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+
+  # The UI must exist first: umay-gui's build.rs embeds ui/dist.
+  (cd crates/umay-gui/ui && npm run build)
+
+  cargo build --release --locked -p umay-cli
+  # `custom-protocol` makes the app serve the embedded UI; without it a
+  # release umay-gui does not compile (see docs/RELEASING.md).
+  cargo build --release --locked -p umay-gui --features custom-protocol
+}
+
+check() {
+  cd "$_srcdir"
+  # A release `umay` must refuse the development extension id. Needs no
+  # display and no keyring.
+  scripts/release/check-dev-id-refused.sh target/release/umay
+}
+
+package() {
+  cd "$_srcdir"
+
+  # umay-gui looks for `umay` next to itself: install both in /usr/bin.
+  install -Dm755 target/release/umay -t "$pkgdir/usr/bin"
+  install -Dm755 target/release/umay-gui -t "$pkgdir/usr/bin"
+
+  install -Dm644 crates/umay-gui/icons/32x32.png \
+    "$pkgdir/usr/share/icons/hicolor/32x32/apps/umay-gui.png"
+  install -Dm644 crates/umay-gui/icons/128x128.png \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/umay-gui.png"
+  install -Dm644 'crates/umay-gui/icons/128x128@2x.png' \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/umay-gui.png"
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/umay-gui.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Umay
+Comment=Local-first, end-to-end encrypted password manager (experimental)
+Exec=umay-gui
+Icon=umay-gui
+Terminal=false
+Categories=Utility;Security;
+DESKTOP
+
+  install -Dm644 LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 DISCLAIMER.md -t "$pkgdir/usr/share/doc/$pkgname"
+}

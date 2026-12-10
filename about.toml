@@ -1,0 +1,29 @@
+# cargo-about configuration (scripts/release/notices.sh runs it).
+# Licences accepted for the third-party notices. Keep this equal to the
+# `[licenses]` allow list and exceptions in deny.toml.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "Unicode-3.0",
+    "Zlib",
+    "BSL-1.0",
+    "ISC",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+# The same targets as deny.toml `[graph] targets`.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "aarch64-apple-ios",
+    "aarch64-linux-android",
+    "x86_64-linux-android",
+]
+# Workspace crates are ours (MIT OR Apache-2.0), not third-party.
+private = { ignore = true }

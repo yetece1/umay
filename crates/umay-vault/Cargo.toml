@@ -1,0 +1,30 @@
+[package]
+name = "umay-vault"
+description = "Encrypted vault format, item model, merge and atomic storage for Umay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+# Forwards the lowered Argon2id floor; for tests and fuzzing only.
+insecure-test-kdf = ["umay-crypto/insecure-test-kdf"]
+
+[dependencies]
+umay-crypto.workspace = true
+umay-sys.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+umay-crypto = { workspace = true, features = ["insecure-test-kdf"] }
+proptest.workspace = true
+secrecy.workspace = true
+
+[lints]
+workspace = true
+
+[[example]]
+name = "gen-test-vectors"
+path = "examples/gen_test_vectors.rs"
+required-features = ["insecure-test-kdf"]

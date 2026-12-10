@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Umay "Kanat" wing emblem: the static source of the app, tray and
+     extension icons (scripts/icons.sh). Same geometry as
+     crates/umay-gui/ui/src/components/Emblem.svelte; fixed gold colours here,
+     because icons do not follow the accent. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0.7" stop-color="#f0be78" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f0be78" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="38%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="0.6" stop-color="#f6e2c4"/>
+      <stop offset="1" stop-color="#e2b97c"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cc8642"/>
+      <stop offset="1" stop-color="#97571f"/>
+    </linearGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="60" r="59" fill="url(#glow)"/>
+  <circle class="orb" cx="60" cy="60" r="46" fill="url(#orb)" stroke="#d9a160" stroke-width="1.5"/>
+  <g class="wing-left">
+    <path d="M60 82 C48 68 33 67 24 50 C37 54 46 52 55 61 C51 50 53 42 60 37 Z" fill="url(#wing)"/>
+  </g>
+  <g class="wing-right">
+    <path d="M60 82 C72 68 87 67 96 50 C83 54 74 52 65 61 C69 50 67 42 60 37 Z" fill="url(#wing)" opacity="0.85"/>
+  </g>
+  <circle class="heart" cx="60" cy="67" r="4.5" fill="#fff6e6"/>
+</svg>

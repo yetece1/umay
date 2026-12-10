@@ -1,0 +1,4 @@
+folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Work,1,login,GitHub,"multi
+line","PIN: 1234",0,"https://github.com,https://x.org",alice,pw,otpauth://totp/G:a?secret=JBSWY3DPEHPK3PXP
+,,note,Note,body,,0,,,,

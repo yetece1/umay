@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<KeePassFile>
+  <Meta><RecycleBinEnabled>True</RecycleBinEnabled><RecycleBinUUID>cmVjeWNsZWJpbnV1aWQxMg==</RecycleBinUUID></Meta>
+  <Root>
+    <Group><UUID>cm9vdHJvb3Ryb290cm9vdA==</UUID><Name>Database</Name>
+      <Entry><UUID>AAAAAAAAAAAAAAAAAAAAAQ==</UUID>
+        <String><Key>Title</Key><Value>GitHub &amp; Co</Value></String>
+        <String><Key>UserName</Key><Value>alice</Value></String>
+        <String><Key>Password</Key><Value ProtectInMemory="True">new&lt;pw&#x21;</Value></String>
+        <String><Key>URL</Key><Value>https://github.com</Value></String>
+        <String><Key>KP2A_URL_1</Key><Value>https://gist.github.com</Value></String>
+        <String><Key>Notes</Key><Value><![CDATA[line1
+line2]]></Value></String>
+        <String><Key>otp</Key><Value ProtectInMemory="True">otpauth://totp/GH:alice?secret=JBSWY3DPEHPK3PXP</Value></String>
+        <String><Key>Recovery</Key><Value ProtectInMemory="True">abcd-efgh</Value></String>
+        <String><Key>Comment</Key><Value>plain</Value></String>
+        <Binary><Key>file.txt</Key><Value Ref="0"/></Binary>
+        <History>
+          <Entry><String><Key>Password</Key><Value>old1</Value></String><Times><LastModificationTime>2023-11-14T22:13:20Z</LastModificationTime></Times></Entry>
+          <Entry><String><Key>Password</Key><Value>new&lt;pw!</Value></String></Entry>
+        </History>
+      </Entry>
+      <Group><UUID>d29ya3dvcmt3b3Jrd29yaw==</UUID><Name>Work</Name>
+        <Group><UUID>c2VydmVyc3NlcnZlcnNzZQ==</UUID><Name>Servers</Name>
+          <Entry><String><Key>Title</Key><Value>Box</Value></String>
+            <String><Key>UserName</Key><Value>root</Value></String>
+            <String><Key>Password</Key><Value>r00t</Value></String>
+            <String><Key>TimeOtp-Secret-Base32</Key><Value>JBSWY3DPEHPK3PXP</Value></String>
+            <String><Key>TimeOtp-Algorithm</Key><Value>HMAC-SHA-256</Value></String>
+            <String><Key>TimeOtp-Length</Key><Value>8</Value></String>
+          </Entry>
+        </Group>
+        <Entry><String><Key>Title</Key><Value>Wifi notes</Value></String><String><Key>Notes</Key><Value>guest pass</Value></String></Entry>
+      </Group>
+      <Group><UUID>cmVjeWNsZWJpbnV1aWQxMg==</UUID><Name>Recycle Bin</Name>
+        <Entry><String><Key>Title</Key><Value>Deleted</Value></String><String><Key>Password</Key><Value>x</Value></String></Entry>
+      </Group>
+    </Group>
+  </Root>
+</KeePassFile>

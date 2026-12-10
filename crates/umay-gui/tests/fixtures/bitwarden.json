@@ -1,0 +1,22 @@
+{
+  "encrypted": false,
+  "folders": [{ "id": "f1", "name": "Work" }],
+  "items": [
+    {
+      "id": "1", "folderId": "f1", "type": 1, "name": "Fixture Forge", "notes": "FIXTURE-SECRET note 1", "favorite": true,
+      "fields": [{ "name": "PIN", "value": "FIXTURE-SECRET-pin", "type": 1 }],
+      "login": {
+        "uris": [{ "match": null, "uri": "https://forge.example" }],
+        "username": "ada", "password": "FIXTURE-SECRET-bw-json-1",
+        "totp": "otpauth://totp/Forge:ada?secret=FIXTURESECRETAB2"
+      }
+    },
+    { "id": "2", "type": 2, "name": "Fixture Note", "notes": "FIXTURE-SECRET note body", "secureNote": { "type": 0 } },
+    {
+      "id": "3", "type": 3, "name": "Fixture Card",
+      "card": { "cardholderName": "Ada Example", "brand": "Visa", "number": "FIXTURE-SECRET-4111", "expMonth": "7", "expYear": "2031", "code": "FIXTURE-SECRET-cvv" }
+    },
+    { "id": "4", "type": 4, "name": "Fixture Me", "identity": { "firstName": "Ada", "lastName": "Example", "email": "ada@forge.example", "ssn": "FIXTURE-SECRET-ssn" } },
+    { "id": "5", "type": 99, "name": "Fixture Future" }
+  ]
+}

@@ -1,0 +1,48 @@
+[package]
+name = "umay-cli"
+description = "Command-line interface for the Umay password manager"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "umay"
+path = "src/main.rs"
+
+[features]
+# Forwarded to umay-app: accept the dev extension id in a release build (local testing only).
+dev-extension-id = ["umay-app/dev-extension-id"]
+
+[dependencies]
+# Keys in locked, dump-excluded pages (THREAT_MODEL L1/L2).
+umay-crypto = { workspace = true, features = ["locked-memory"] }
+umay-vault.workspace = true
+umay-sys.workspace = true
+umay-totp.workspace = true
+umay-gen.workspace = true
+umay-import.workspace = true
+umay-breach.workspace = true
+umay-agent.workspace = true
+umay-app.workspace = true
+zeroize.workspace = true
+clap.workspace = true
+rpassword.workspace = true
+arboard.workspace = true
+
+[dev-dependencies]
+# Fast Argon2id for the end-to-end tests. The binary refuses to run with this
+# floor unless UMAY_INSECURE_TEST_KDF=1, and it cannot compile in release.
+umay-crypto = { workspace = true, features = ["insecure-test-kdf"] }
+# The clipboard tests read the clipboard to check what the helper did.
+arboard.workspace = true
+# The browser tests play the extension: a P-256 key for `PairRequest`.
+# Already in the build through umay-agent; no new crate.
+p256.workspace = true
+# The native host tests read the host's JSON replies. Already in the build
+# through umay-app; no new crate.
+serde_json.workspace = true
+
+[lints]
+workspace = true

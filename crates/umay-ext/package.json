@@ -1,0 +1,22 @@
+{
+  "name": "umay-ext",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/check-dist.mjs",
+    "build:store": "node scripts/build.mjs --store && node scripts/check-dist.mjs --store",
+    "check": "svelte-check --fail-on-warnings && tsc --noEmit && node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@tsconfig/svelte": "5.0.9",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}

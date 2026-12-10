@@ -1,0 +1,16 @@
+[package]
+name = "umay-breach"
+description = "Have I Been Pwned k-anonymity breach check for Umay (the only crate with network code)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+sha1.workspace = true
+zeroize.workspace = true
+ureq.workspace = true
+
+[lints]
+workspace = true

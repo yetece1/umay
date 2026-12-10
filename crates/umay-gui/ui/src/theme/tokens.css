@@ -1,0 +1,202 @@
+/* Kanat design tokens. Components use only these
+   custom properties. The appearance engine (src/lib/appearance.ts) sets
+   data-theme, data-accent, data-decor, data-daypart and data-hidden on
+   <html>; every value here follows from those attributes, so no inline style
+   is ever needed (CSP style-src 'self').
+
+   Keep the selectors in the `:root[attr="value"]` form: scripts/contrast.test.mjs
+   reads this file and checks every theme x accent for WCAG AA. */
+
+/* Shared tokens, the light theme and the gold accent (the defaults before
+   the engine runs). */
+:root {
+  color-scheme: light;
+
+  --font: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --blur: 14px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --t-fast: 150ms;
+  --t-mid: 300ms;
+  --t-wing: 480ms;
+
+  --bg-base: radial-gradient(120% 80% at 50% 0%, #fff7ec, #fbe9e4 45%, #efe4f6);
+  --tint: linear-gradient(transparent, transparent);
+  --bg: var(--tint), var(--bg-base);
+  --ink: #4a3b52;
+  --muted: #65566d; /* §5.7 AA: darker than the §5.3 starting #8a7a90 */
+  --glass: rgba(255,255,255,.62);
+  --glass-edge: rgba(255,255,255,.95);
+  --line: rgba(74,59,82,.14);
+  --soft: rgba(74,59,82,.06);
+  --shadow-1: 0 6px 16px -8px rgba(120,80,120,.22);
+  --shadow-2: 0 14px 30px -12px rgba(120,80,120,.34);
+
+  --danger: #a32a1f;
+  --on-danger: #ffffff;
+  --warn: #9c3c00;
+  --ok: #1a6340;
+
+  --accent-a: #e9b97a;
+  --accent-b: #d79a5c;
+  --on-accent: #3a2410;
+  --focus: #7a4e1e;
+
+  /* Per-vault colours: always shown next to the vault name, never alone. */
+  --vault-gold: #d79a5c;
+  --vault-rose: #d9786f;
+  --vault-lavender: #8b72c7;
+  --vault-sea: #4fa3b0;
+  --vault-sage: #5fa883;
+  --vault-clay: #b8765a;
+
+  /* Accent previews for the Settings swatches (each accent's --accent-b in
+     this theme, so one page can show all five). */
+  --swatch-gold: #d79a5c;
+  --swatch-rose: #e48a8f;
+  --swatch-lavender: #ad91de;
+  --swatch-sea: #5fb3bf;
+  --swatch-sage: #8fbf85;
+
+  /* Item avatars (a vault colour tile in both themes): the lit edge and the
+     letter. The letter meets 4.5:1 on every --vault-* colour. */
+  --avatar-hi: #ffffff;
+  --avatar-ink: #1f1424;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-base: radial-gradient(120% 80% at 50% 0%, #3a2c40, #251d2c 45%, #17131d);
+  --ink: #f3e8ee;
+  --muted: #c9bbcb; /* §5.7 AA on a glass panel, dawn tint included: lighter than the §5.3 starting #b5a3b8 */
+  --glass: rgba(255,255,255,.06);
+  --glass-edge: rgba(255,255,255,.12);
+  --line: rgba(243,232,238,.14);
+  --soft: rgba(243,232,238,.06);
+  --shadow-1: 0 6px 16px -8px rgba(0,0,0,.5);
+  --shadow-2: 0 14px 30px -12px rgba(0,0,0,.62);
+
+  --danger: #ffab96;
+  --on-danger: #2b0d0d;
+  --warn: #f2d65c;
+  --ok: #7fd1a0;
+
+  --accent-a: #f0c98d;
+  --accent-b: #d9a160;
+  --on-accent: #2b1d10;
+  --focus: #f0c98d;
+
+  --swatch-gold: #d9a160;
+  --swatch-rose: #e08a93;
+  --swatch-lavender: #a98ce0;
+  --swatch-sea: #63b5c0;
+  --swatch-sage: #9cba6e;
+}
+
+/* Accents. Each block sets the gradient pair, the text on it and the focus
+   ring; the light values apply unless the dark block below wins. */
+:root[data-accent="gold"] {
+  --accent-a: #e9b97a;
+  --accent-b: #d79a5c;
+  --on-accent: #3a2410;
+  --focus: #7a4e1e;
+}
+:root[data-theme="dark"][data-accent="gold"] {
+  --accent-a: #f0c98d;
+  --accent-b: #d9a160;
+  --on-accent: #2b1d10;
+  --focus: #f0c98d;
+}
+:root[data-accent="rose"] {
+  --accent-a: #f2aaa8;
+  --accent-b: #e48a8f;
+  --on-accent: #45141f;
+  --focus: #b4475a;
+}
+:root[data-theme="dark"][data-accent="rose"] {
+  --accent-a: #f6b9bc;
+  --accent-b: #e08a93;
+  --on-accent: #3a1218;
+  --focus: #f2a7ae;
+}
+:root[data-accent="lavender"] {
+  --accent-a: #cdb6ee;
+  --accent-b: #ad91de;
+  --on-accent: #251543;
+  --focus: #7a56c2;
+}
+:root[data-theme="dark"][data-accent="lavender"] {
+  --accent-a: #d2bff2;
+  --accent-b: #a98ce0;
+  --on-accent: #221438;
+  --focus: #c8b2f0;
+}
+:root[data-accent="sea"] {
+  --accent-a: #93d3d8;
+  --accent-b: #5fb3bf;
+  --on-accent: #0f3338;
+  --focus: #24708f;
+}
+:root[data-theme="dark"][data-accent="sea"] {
+  --accent-a: #a0dde2;
+  --accent-b: #63b5c0;
+  --on-accent: #0c2a2e;
+  --focus: #8fd3da;
+}
+:root[data-accent="sage"] {
+  --accent-a: #b9d8aa;
+  --accent-b: #8fbf85;
+  --on-accent: #1d3519;
+  --focus: #5a7330;
+}
+:root[data-theme="dark"][data-accent="sage"] {
+  --accent-a: #c2ddb3;
+  --accent-b: #9cba6e;
+  --on-accent: #162b13;
+  --focus: #b0d6a0;
+}
+
+/* Time-of-day tint over the background (the clock is read on the device
+   only). Dawn pink-gold, dusk violet-gold, night a little deeper, day none. */
+:root[data-daypart="dawn"] {
+  --tint: linear-gradient(180deg, rgba(255,186,170,.30), rgba(255,214,150,.14) 40%, transparent 72%);
+}
+:root[data-daypart="dusk"] {
+  --tint: linear-gradient(180deg, rgba(190,150,232,.28), rgba(255,200,140,.14) 45%, transparent 75%);
+}
+:root[data-daypart="night"] {
+  --tint: linear-gradient(rgba(70,50,110,.08), rgba(70,50,110,.08));
+}
+:root[data-theme="dark"][data-daypart="dawn"] {
+  --tint: linear-gradient(180deg, rgba(255,170,150,.12), rgba(240,190,120,.06) 40%, transparent 72%);
+}
+:root[data-theme="dark"][data-daypart="dusk"] {
+  --tint: linear-gradient(180deg, rgba(170,130,220,.14), rgba(240,190,120,.06) 45%, transparent 75%);
+}
+:root[data-theme="dark"][data-daypart="night"] {
+  --tint: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18));
+}
+
+/* Decoration level: Calm stops the decorative animations; a hidden window
+   pauses them. Soft transitions stay. */
+[data-decor="calm"] .flap,
+[data-decor="calm"] .feather,
+[data-decor="calm"] .glow {
+  animation: none;
+}
+[data-hidden] .flap,
+[data-hidden] .feather,
+[data-hidden] .glow {
+  animation-play-state: paused;
+}
+
+/* Always on, not a setting: reduced motion stops every animation. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}

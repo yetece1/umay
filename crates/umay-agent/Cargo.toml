@@ -1,0 +1,31 @@
+[package]
+name = "umay-agent"
+description = "Local agent for the Umay password manager: protocol, operations and server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+umay-vault.workspace = true
+umay-crypto.workspace = true
+umay-gen.workspace = true
+umay-totp.workspace = true
+umay-sys.workspace = true
+secrecy.workspace = true
+zeroize.workspace = true
+url.workspace = true
+psl.workspace = true
+p256.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+secrecy.workspace = true
+umay-crypto = { workspace = true, features = ["insecure-test-kdf"] }
+proptest.workspace = true
+p256.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

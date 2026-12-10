@@ -1,0 +1,3 @@
+name,url,username,password,note
+Fixture Shop,https://shop.example/login,ada,FIXTURE-SECRET-chrome-1,
+,https://bank.example/login,ada.b,FIXTURE-SECRET-chrome-2,FIXTURE-SECRET chrome note

@@ -1,0 +1,66 @@
+name: macOS and Windows
+
+# Runs on pull requests, on every push to main and by hand
+# (`gh workflow run cross-platform.yml --ref <branch>`). The repository is
+# public, so standard macOS and Windows runners cost no minutes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+# A newer run on the same branch replaces an older one.
+concurrency:
+  group: cross-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every job has a timeout: a hung test must not run for GitHub's six-hour default.
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      # --no-fail-fast: one failing crate must not hide the others' results.
+      - run: cargo test --workspace --exclude umay-gui --locked --no-fail-fast
+      - run: cargo test --workspace --exclude umay-gui --all-features --locked --no-fail-fast
+      # Platform code (Keychain, DPAPI, MoveFileExW) is only linted on its own OS.
+      - run: rustup component add clippy && cargo clippy --workspace --exclude umay-gui --all-targets --locked -- -D warnings
+
+  # The desktop app, linted and tested natively on each OS.
+  gui:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: build and check the frontend
+        working-directory: crates/umay-gui/ui
+        run: |
+          npm ci
+          npm run build
+          npm run check
+      - run: rustup component add clippy
+      - run: cargo clippy -p umay-gui --all-targets --locked -- -D warnings
+      # The app's tests start the `umay` binary of this target directory
+      # (built with the test KDF by the umay-cli test build); `cargo test -p
+      # umay-gui` alone does not build it.
+      - run: cargo test -p umay-cli --no-run --locked
+      - run: cargo test -p umay-gui --locked --no-fail-fast

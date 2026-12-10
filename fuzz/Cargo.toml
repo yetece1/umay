@@ -1,0 +1,154 @@
+[package]
+name = "umay-fuzz"
+version = "0.0.0"
+publish = false
+license = "MIT OR Apache-2.0"
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+umay-crypto = { path = "../crates/umay-crypto", features = ["insecure-test-kdf"] }
+umay-vault = { path = "../crates/umay-vault", features = ["insecure-test-kdf"] }
+umay-totp = { path = "../crates/umay-totp" }
+umay-gen = { path = "../crates/umay-gen" }
+umay-import = { path = "../crates/umay-import" }
+umay-agent = { path = "../crates/umay-agent" }
+umay-app = { path = "../crates/umay-app" }
+
+# Separate workspace: fuzzing needs nightly and must not affect the main lockfile.
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "vault_container"
+path = "fuzz_targets/vault_container.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vault_open"
+path = "fuzz_targets/vault_open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cbor"
+path = "fuzz_targets/cbor.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "item"
+path = "fuzz_targets/item.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "secret_key"
+path = "fuzz_targets/secret_key.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "padding"
+path = "fuzz_targets/padding.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "local_state"
+path = "fuzz_targets/local_state.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "totp_uri"
+path = "fuzz_targets/totp_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "strength"
+path = "fuzz_targets/strength.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_bitwarden_json"
+path = "fuzz_targets/import_bitwarden_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_bitwarden_csv"
+path = "fuzz_targets/import_bitwarden_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_chrome_csv"
+path = "fuzz_targets/import_chrome_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_firefox_csv"
+path = "fuzz_targets/import_firefox_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_keepass_xml"
+path = "fuzz_targets/import_keepass_xml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_keepassxc_csv"
+path = "fuzz_targets/import_keepassxc_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "agent_protocol"
+path = "fuzz_targets/agent_protocol.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "url_match"
+path = "fuzz_targets/url_match.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "native_message"
+path = "fuzz_targets/native_message.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<KeePassFile>
+  <Meta><RecycleBinEnabled>False</RecycleBinEnabled></Meta>
+  <Root>
+    <Group><UUID>cm9vdHJvb3Ryb290cm9vdA==</UUID><Name>Database</Name>
+      <Entry><UUID>AAAAAAAAAAAAAAAAAAAAAQ==</UUID>
+        <String><Key>Title</Key><Value>Fixture Git</Value></String>
+        <String><Key>UserName</Key><Value>ada</Value></String>
+        <String><Key>Password</Key><Value ProtectInMemory="True">FIXTURE-SECRET-kp-1</Value></String>
+        <String><Key>URL</Key><Value>https://git.example</Value></String>
+        <String><Key>Notes</Key><Value>FIXTURE-SECRET kp note</Value></String>
+        <String><Key>otp</Key><Value ProtectInMemory="True">otpauth://totp/Git:ada?secret=FIXTURESECRETAB2</Value></String>
+      </Entry>
+      <Group><UUID>d29ya3dvcmt3b3Jrd29yaw==</UUID><Name>Work</Name>
+        <Entry><UUID>AAAAAAAAAAAAAAAAAAAAAg==</UUID>
+          <String><Key>Title</Key><Value>Fixture Server</Value></String>
+          <String><Key>UserName</Key><Value>root</Value></String>
+          <String><Key>Password</Key><Value>FIXTURE-SECRET-kp-2</Value></String>
+        </Entry>
+        <Entry><UUID>AAAAAAAAAAAAAAAAAAAAAw==</UUID>
+          <String><Key>Title</Key><Value>Fixture Wifi</Value></String>
+          <String><Key>Notes</Key><Value>FIXTURE-SECRET guest pass</Value></String>
+        </Entry>
+      </Group>
+    </Group>
+  </Root>
+</KeePassFile>

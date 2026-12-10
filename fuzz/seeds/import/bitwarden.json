@@ -1,0 +1,19 @@
+{
+      "encrypted": false,
+      "folders": [{"id": "f1", "name": "Work"}],
+      "items": [
+        {"id":"1","folderId":"f1","type":1,"name":"GitHub","notes":"n","favorite":true,
+         "fields":[{"name":"PIN","value":"1234","type":1},{"name":"L","value":null,"type":3,"linkedId":100}],
+         "login":{"uris":[{"match":null,"uri":"https://github.com"},{"match":4,"uri":"^https://x"}],
+                  "username":"alice","password":"pw","totp":"otpauth://totp/GH:alice?secret=JBSWY3DPEHPK3PXP",
+                  "fido2Credentials":[{"credentialId":"x"}]},
+         "passwordHistory":[{"lastUsedDate":"2023-11-14T22:13:20.000Z","password":"old"}]},
+        {"type":2,"name":"Note","notes":"body text","secureNote":{"type":0}},
+        {"type":3,"name":"Visa","card":{"cardholderName":"A","brand":"Visa","number":"4111111111111111","expMonth":"7","expYear":"2030","code":"123"}},
+        {"type":4,"name":"Me","identity":{"firstName":"Ada","lastName":"Lovelace","email":"ada@x.org","ssn":"000-00-0000"}},
+        {"type":1,"name":"Bad TOTP","login":{"totp":"steam://ABCDEF"}},
+        {"type":99,"name":"Future"},
+        "not an object",
+        {"type":1,"name":"Gone","deletedDate":"2024-01-01T00:00:00Z","login":{}}
+      ]
+    }

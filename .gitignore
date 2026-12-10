@@ -1,0 +1,14 @@
+target/
+*.umay
+!docs/test-vectors/**/*.umay
+!fuzz/seeds/**/*.umay
+.env
+fuzz/artifacts/
+fuzz/corpus/
+fuzz/coverage/
+crates/umay-ext/dist/
+crates/umay-ext/node_modules/
+crates/umay-ext/web-ext-artifacts/
+# Release `umay` staged for bundling by scripts/release/stage-cli.sh.
+crates/umay-gui/binaries/
+*.cdx.json

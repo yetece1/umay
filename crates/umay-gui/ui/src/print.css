@@ -1,0 +1,41 @@
+/* Printing shows only the Recovery Kit sheet (5e §4.4): the kit screen is
+   the only screen with a Print button. Everything else on the page is
+   hidden, and the sheet is printed black on white whatever the theme. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .kit-sheet,
+  .kit-sheet * {
+    visibility: visible;
+  }
+  /* Doubled class: beats the screen styles scoped to the component, which
+     carry glass, an edge and a shadow, and the theme's text colours (a dark
+     theme would otherwise print light text on white). */
+  .kit-sheet.kit-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    color: black;
+    background: white;
+    --ink: black;
+    --muted: black;
+    --danger: black;
+    --warn: black;
+    --ok: black;
+  }
+  .kit-sheet.kit-sheet .dim {
+    color: black;
+  }
+  .kit-sheet.kit-sheet .blank {
+    border-bottom-color: black;
+  }
+  .no-print {
+    display: none;
+  }
+}

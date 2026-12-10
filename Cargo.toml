@@ -1,0 +1,148 @@
+[workspace]
+resolver = "3"
+members = ["crates/umay-crypto", "crates/umay-vault", "crates/umay-sys", "crates/umay-cli", "crates/umay-totp", "crates/umay-gen", "crates/umay-import", "crates/umay-breach", "crates/umay-agent", "crates/umay-app", "crates/umay-gui"]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+umay-crypto = { path = "crates/umay-crypto" }
+umay-vault = { path = "crates/umay-vault" }
+umay-sys = { path = "crates/umay-sys" }
+umay-totp = { path = "crates/umay-totp" }
+umay-gen = { path = "crates/umay-gen" }
+umay-import = { path = "crates/umay-import" }
+umay-breach = { path = "crates/umay-breach" }
+umay-agent = { path = "crates/umay-agent" }
+umay-app = { path = "crates/umay-app" }
+
+# RustCrypto. Default features are disabled everywhere; we opt into exactly what we use.
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = { version = "0.13", default-features = false }
+hmac = { version = "0.13", default-features = false, features = ["zeroize"] }
+sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+# SHA-1 only for HMAC-SHA1 TOTP (RFC 6238 default) and the HIBP range API, never as a hash of our own.
+sha1 = { version = "0.11", default-features = false, features = ["zeroize"] }
+getrandom = { version = "0.4", default-features = false }
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+secrecy = { version = "0.10", default-features = false }
+subtle = { version = "2.6", default-features = false }
+precis-profiles = { version = "0.2", default-features = false }
+libc = { version = "0.2", default-features = false }
+# Platform secret storage (umay-sys, THREAT_MODEL §9.2).
+# Linux: plain session, no crypto features (13 crates, links the system libdbus).
+dbus-secret-service = { version = "4.2", default-features = false }
+# logind signals for the agent's lock triggers (same crate dbus-secret-service uses).
+dbus = { version = "0.9", default-features = false }
+# macOS Keychain (6 crates).
+security-framework = { version = "3.7", default-features = false }
+# Distributed notifications for the agent's screen-lock trigger (same crate security-framework uses).
+core-foundation-sys = { version = "0.8", default-features = false }
+# macOS pasteboard hint `org.nspasteboard.TransientType` (umay-sys, THREAT_MODEL
+# §9.3). Already in every macOS build through arboard (and muda/wry in the app);
+# only the features needed here.
+objc2 = { version = "0.6.5", default-features = false, features = ["std"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
+# Windows DPAPI and MoveFileExW.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Console", "Win32_System_ErrorReporting", "Win32_System_IO", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Pipes", "Win32_System_Power", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_System_SystemInformation", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_System_WindowsProgramming", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# CLI (umay-cli). Colour support is off: fewer crates, no terminal escape parsing.
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "env"] }
+# Hidden terminal input.
+rpassword = "7.5"
+# Recovery Kit QR code in the terminal; image/SVG renderers off.
+qrcode = { version = "0.15", default-features = false, features = ["std"] }
+
+# Strength estimate (umay-gen). 20 crates (regex, fancy-regex, itertools, time);
+# unsafe only in its wasm-only path. Called through a length cap and catch_unwind.
+zxcvbn = { version = "3.1", default-features = false }
+
+# Clipboard (umay-cli, THREAT_MODEL §9.3). No image support, no Wayland
+# data-control: X11 (XWayland on Wayland desktops) is 18 crates on Linux
+# instead of 50, and was verified to work on KDE Plasma 6 Wayland.
+arboard = { version = "3.7", default-features = false }
+
+# Import/export (umay-import). 17 crates together, most shared with clap/serde.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+csv = "1.4"
+# KeePass XML (umay-import). One dependency (memchr); DOCTYPE refused by our code.
+quick-xml = { version = "0.42", default-features = false }
+
+# HTTPS for umay-breach only (THREAT_MODEL B3/B4; deny.toml enforces it).
+# No gzip, no native-tls/OpenSSL: rustls with the ring provider and bundled
+# webpki roots. About 25 crates on every desktop target.
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+
+# Desktop app (umay-gui). Default features off: no devtools, no
+# asset protocol, no dynamic ACL, no TLS feature. `isolation` is required by
+# the isolation pattern. Pinned exactly; see the git history for the review.
+tauri = { version = "=2.12.6", default-features = false, features = ["wry", "tray-icon", "common-controls-v6", "compression", "isolation"] }
+tauri-build = { version = "=2.7.5", default-features = false, features = ["config-json", "isolation"] }
+# Native file dialogs, Rust side only: the WebView gets no dialog permission.
+# 2.8.4 is the newest release that builds against Tauri 2.12 (2.9 needs 2.13).
+tauri-plugin-dialog = { version = "=2.8.4", default-features = false, features = ["gtk3"] }
+
+# URL parsing and IDNA (-> ASCII host) for browser URL matching in umay-agent (untrusted page URLs).
+# Maintained (Servo project), 2.5.9 released 2026-11-20. Already in the tree via Tauri (url, idna, ICU data
+# crates); new to umay-agent's tree: 43 crates in total with psl (79 -> 122 unique, `cargo tree -p umay-agent
+# -e normal --prefix none | sort -u | wc -l`), of which proc-macro build crates (syn, displaydoc, yoke-derive...)
+# are compile time only. `unsafe`: 1 `from_utf8_unchecked` in url's parser, 3 in idna's UTS46 code, over
+# buffers those crates just filled with ASCII; the rest of the ICU data crates are `unsafe`-free data tables
+# or well-known zerovec code. `idna/compiled_data` is enabled by url (needed for IDNA tables).
+url = { version = "2.5", default-features = false, features = ["std"] }
+# Public suffix list compiled in, for eTLD+1 matching (no runtime file, no network). Only dependency:
+# psl-types (2 crates added). `forbid(unsafe_code)` in both. 2.1.271 released 2026-12-04 (the list is
+# regenerated often). Pinned exactly: a PSL update changes which sites match, so it is a reviewed change
+# (`PSL_VERSION` in urlmatch.rs is tested against Cargo.lock). `helpers` provides `domain_str`.
+psl = { version = "=2.1.271", default-features = false, features = ["helpers"] }
+
+# ECDSA P-256 verification of signed browser-extension requests (umay-agent extsig; the extension's
+# non-extractable WebCrypto key is P-256). RustCrypto, the same family and the same sha2 0.11 / digest 0.11 as
+# umay-crypto (no duplicate hash stack). 0.14.0 released 2026-07-03. Only `ecdsa` (arithmetic + sha256):
+# no pem/pkcs8/std/getrandom/precomputed tables. The `ecdsa` feature also compiles signing code (rfc6979,
+# hmac) that the agent does not use outside tests; there is no verify-only feature. 18 crates new to umay-agent's tree (93 -> 111 distinct,
+# `cargo tree -p umay-agent -e normal --prefix none | sed 's/ (\*)//' | sort -u | wc -l`): p256, ecdsa,
+# elliptic-curve, primeorder, primefield, crypto-bigint, ff, group, wnaf, rfc6979, sec1, der, signature,
+# base16ct, cpubits, const-oid, num-traits, rand_core. `unsafe`: none in p256, ecdsa, primeorder (several
+# of the rest `forbid` it); elliptic-curve and der deny it except a few `repr(transparent)` newtype
+# casts; crypto-bigint about 14 blocks (limb/byte reinterpretation, ref-type casts).
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+
+# Dev only.
+proptest = "1.12"
+hex-literal = "1.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Library code must not panic on untrusted input.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+module_name_repetitions = "allow"
+# `assert!(x.is_empty())` reads better than comparing with a typed empty literal.
+assert_is_empty = "allow"
+
+[profile.release]
+overflow-checks = true
+panic = "unwind"
+
+# Argon2 at real parameters is unusably slow unoptimized; optimize dependencies
+# in test builds so KATs at production cost run in well under a second.
+[profile.dev.package."*"]
+opt-level = 3

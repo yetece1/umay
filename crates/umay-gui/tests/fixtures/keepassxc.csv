@@ -1,0 +1,3 @@
+"Group","Title","Username","Password","URL","Notes","TOTP","Icon","Last Modified","Created"
+"Root/Work","Fixture Cloud","ada","FIXTURE-SECRET-kpxc-1","https://cloud.example","FIXTURE-SECRET kpxc note","otpauth://totp/Cloud:ada?secret=FIXTURESECRETAB2","0","",""
+"Root","Fixture Router","admin","FIXTURE-SECRET-kpxc-2","https://router.example","","","0","",""
