@@ -227,7 +227,10 @@ impl Drop for Agent {
             if h.is_finished() {
                 let _ = h.join();
             } else {
-                eprintln!("test agent did not stop within 10 s; left running");
+                #[allow(clippy::print_stderr)] // Says why a test thread is left behind.
+                {
+                    eprintln!("test agent did not stop within 10 s; left running");
+                }
             }
         }
     }
