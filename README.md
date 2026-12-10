@@ -60,10 +60,9 @@ The manual checklists are [docs/GUI_MANUAL_TESTS.md](docs/GUI_MANUAL_TESTS.md),
 
 ## Install and verify
 
-**No release has been published yet.** This section describes how releases
-will be installed and checked; until one exists, build from source (next
-section) and review the code yourself. All release files are experimental.
-Umay has not been independently audited.
+Releases are on the [releases page](https://github.com/yetece1/umay/releases)
+(the first is [v0.1.0](https://github.com/yetece1/umay/releases/tag/v0.1.0)).
+All release files are experimental. Umay has not been independently audited.
 
 A release is a list of files and a checksum list, `SHA256SUMS`. The maintainer
 signs `SHA256SUMS` with [minisign](https://jedisct1.github.io/minisign/) and
@@ -117,7 +116,7 @@ the holder of the minisign key; it does not prove the code is free of bugs.
 |---|---|---|
 | Debian, Ubuntu | `Umay_<version>_amd64.deb` (`arm64` too) | `sudo apt install ./Umay_<version>_amd64.deb` |
 | Fedora, openSUSE | `Umay-<version>-1.x86_64.rpm` (`aarch64` too) | Fedora: `sudo dnf install ./Umay-<version>-1.x86_64.rpm`; openSUSE: `sudo zypper install ./Umay-<version>-1.x86_64.rpm` |
-| Arch | AUR package `umay` (builds from the tag source) | an AUR helper, or `makepkg -si` in a clone of the AUR repository |
+| Arch | AUR package `umay` (builds from the tag source; not published yet) | an AUR helper, or `makepkg -si` in a clone of the AUR repository |
 | Windows | `Umay_<version>_x64-setup.exe` | run it; per user, no administrator rights; it asks whether to add `umay` to PATH |
 | macOS | `Umay_<version>_universal.dmg` | open it and drag Umay to Applications |
 | CLI only | `umay-<version>-<target>.tar.gz` (`.zip` on Windows) | unpack; run `umay` from the folder or copy it to a folder on your PATH |
@@ -130,8 +129,9 @@ The macOS command line tool is
 `/Applications/Umay.app/Contents/MacOS/umay`.
 
 The browser extension is a separate file in the release (a Firefox `.xpi`
-signed by Mozilla for self-distribution) and a Chrome Web Store listing at the
-time of the first release. The release also holds
+signed by Mozilla for self-distribution) and a Chrome Web Store listing (in
+store review for v0.1.0; until it is live, use Firefox or build the extension
+from source). The release also holds
 `umay-ext-<version>-chromium.zip`: that is the upload for the Chrome Web
 Store, not an install file; install the Chromium extension from the store
 listing. See
