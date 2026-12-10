@@ -12,7 +12,9 @@ use p256::ecdsa::SigningKey;
 use umay_agent::client::{Client, ClientError};
 use umay_agent::proto::{ErrorCode, ExtOp, PairState, Request, Response};
 use umay_gui::core::Core;
-use umay_gui::dto::{BrowserSupportState, PairOutcomeDto, PendingPairingDto};
+#[cfg(unix)]
+use umay_gui::dto::BrowserSupportState;
+use umay_gui::dto::{PairOutcomeDto, PendingPairingDto};
 use umay_gui::error::CmdError;
 use umay_vault::local::hex;
 
