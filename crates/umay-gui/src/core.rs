@@ -2140,8 +2140,12 @@ fn svg_data_url(svg: &str) -> Zeroizing<String> {
 fn read_import_source(path: &Path) -> Result<Zeroizing<Vec<u8>>, CmdError> {
     // Non-blocking open that checks the handle: opening a named pipe by path
     // would block.
+    // Windows refuses to open a directory at all (access denied) instead of
+    // returning a handle the check could refuse: ask the path in that case.
     let mut file = umay_sys::fs::open_regular_nonblocking(path).map_err(|e| {
-        if e.kind() == std::io::ErrorKind::InvalidInput { CmdError::ImportMalformed } else { CmdError::Internal }
+        let not_a_file =
+            e.kind() == std::io::ErrorKind::InvalidInput || std::fs::metadata(path).is_ok_and(|m| !m.is_file());
+        if not_a_file { CmdError::ImportMalformed } else { CmdError::Internal }
     })?;
     let meta = file.metadata().map_err(|_| CmdError::Internal)?;
     let len = meta.len();
