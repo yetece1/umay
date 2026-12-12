@@ -128,15 +128,42 @@ The desktop packages put `umay` next to `umay-gui`; they must stay together.
 The macOS command line tool is
 `/Applications/Umay.app/Contents/MacOS/umay`.
 
-The browser extension is a separate file in the release (a Firefox `.xpi`
-signed by Mozilla for self-distribution) and a Chrome Web Store listing (in
-store review for v0.1.0; until it is live, use Firefox or build the extension
-from source). The release also holds
-`umay-ext-<version>-chromium.zip`: that is the upload for the Chrome Web
-Store, not an install file; install the Chromium extension from the store
-listing. See
-[docs/EXTENSION_MANUAL_TESTS.md](docs/EXTENSION_MANUAL_TESTS.md).
 SBOM files (CycloneDX JSON) list the dependencies of each build.
+
+### Browser extension
+
+The extension fills logins from your vault in Chromium-based browsers
+(Chrome, Chromium, Brave, Edge) and in Firefox. It talks only to Umay on the
+same computer, so install Umay first (the desktop app or the CLI above).
+
+1. **Add the extension.**
+   - **Chrome, Chromium, Brave, Edge:** install it from the
+     [Chrome Web Store](https://chromewebstore.google.com/detail/umay/jnmklgpnhaljblibafclkinjpahlcopf).
+     The `umay-ext-<version>-chromium.zip` in the release is the store upload,
+     not an install file: loaded by hand it gets a different extension id,
+     and a release build of Umay refuses it.
+   - **Firefox (140 or newer):** download `umay-ext-<version>-firefox.xpi`
+     from the [latest release](https://github.com/yetece1/umay/releases/latest)
+     (check it with the minisign steps above), then open it in Firefox: drag
+     the file into a Firefox window, or go to `about:addons`, the gear menu,
+     "Install Add-on From File…". Mozilla has signed it, so it stays installed
+     after a restart.
+2. **Let your browsers start Umay.** Run `umay browser install`, or in the
+   desktop app open Settings, Browsers, "Install browser support". This writes
+   the native messaging host files for the browsers found on this computer.
+3. **Pair the browser.** Click the Umay icon in the toolbar, then "Connect to
+   Umay". The extension shows a 6-digit code. Confirm it in the desktop app
+   (a dialog appears) or with `umay browser pair`, typing the same code.
+4. **Use it.** On a site's login page, click the Umay icon. Only logins whose
+   address matches the page are listed, and nothing is filled until you
+   click; while the vault is locked the list stays empty.
+
+Paired browsers are listed by `umay browser list` (and in Settings,
+Browsers); `umay browser remove <id>` unpairs one, and
+`umay browser uninstall` undoes step 2. Browsers installed as Flatpak or Snap
+packages are not supported yet. To build and load the extension from source,
+see [Quick start](#quick-start) and
+[docs/EXTENSION_MANUAL_TESTS.md](docs/EXTENSION_MANUAL_TESTS.md).
 
 ### macOS and Windows: unsigned (experimental)
 
@@ -278,10 +305,49 @@ Komut satırı, masaüstü uygulaması (Linux, macOS, Windows) ve tarayıcı ekl
 (Chromium, Firefox) vardır. Sunucu senkronu, passkey, e-posta alias'ı, paylaşım
 ve iOS/Android uygulamaları v2'de gelecektir.
 
-Henüz yayımlanmış bir sürüm yoktur; kaynaktan derleyin (yukarıdaki "Build from source"
-bölümüne bakın). Önemli parolalarınızı emanet etmeden önce
-[DISCLAIMER.md](DISCLAIMER.md) (Türkçe bölümü dahil) dosyasını okuyun ve yedek
+İlk sürüm v0.1.0 yayımlandı: kurulum dosyaları
+[sürümler sayfasındadır](https://github.com/yetece1/umay/releases/latest)
+(indirdiğiniz dosyayı yukarıdaki "Verify the download" adımlarıyla doğrulayın).
+Kaynaktan derlemek için yukarıdaki "Build from source" bölümüne bakın.
+Önemli parolalarınızı emanet etmeden önce [DISCLAIMER.md](DISCLAIMER.md) (Türkçe bölümü dahil) dosyasını okuyun ve yedek
 alın.
+
+## Tarayıcı eklentisi
+
+Eklenti, kasanızdaki giriş bilgilerini Chromium tabanlı tarayıcılarda (Chrome,
+Chromium, Brave, Edge) ve Firefox'ta doldurur. Yalnızca aynı bilgisayardaki
+Umay ile konuşur; bu yüzden önce Umay'ı (masaüstü uygulaması ya da komut
+satırı) kurun.
+
+1. **Eklentiyi ekleyin.**
+   - **Chrome, Chromium, Brave, Edge:**
+     [Chrome Web Mağazası](https://chromewebstore.google.com/detail/umay/jnmklgpnhaljblibafclkinjpahlcopf)
+     üzerinden kurun. Sürümdeki `umay-ext-<sürüm>-chromium.zip` mağazaya
+     yüklenen dosyadır, kurulum dosyası değildir: elle yüklenirse farklı bir
+     eklenti kimliği alır ve Umay'ın sürüm derlemesi onu reddeder.
+   - **Firefox (140 veya üstü):** `umay-ext-<sürüm>-firefox.xpi` dosyasını
+     [son sürümden](https://github.com/yetece1/umay/releases/latest) indirin
+     (minisign ile doğrulayın), sonra Firefox'ta açın: dosyayı bir Firefox
+     penceresine sürükleyin ya da `about:addons` sayfasında dişli menüsünden
+     "Dosyadan Eklenti Yükle…" seçeneğini kullanın. Mozilla tarafından
+     imzalandığı için yeniden başlatmadan sonra da kurulu kalır.
+2. **Tarayıcıların Umay'ı başlatmasına izin verin.** `umay browser install`
+   komutunu çalıştırın ya da masaüstü uygulamasında Ayarlar, Tarayıcılar,
+   "Tarayıcı desteğini kur" düğmesine tıklayın.
+3. **Tarayıcıyı eşleştirin.** Araç çubuğundaki Umay simgesine, sonra
+   "Umay'a bağlan" düğmesine tıklayın. Eklenti 6 haneli bir kod gösterir. Kodu
+   masaüstü uygulamasında açılan pencerede ya da `umay browser pair` komutuyla
+   aynı kodu yazarak onaylayın.
+4. **Kullanın.** Bir sitenin giriş sayfasında Umay simgesine tıklayın. Yalnızca
+   adresi sayfayla eşleşen girişler listelenir ve siz tıklamadan hiçbir şey
+   doldurulmaz; kasa kilitliyken liste boş kalır.
+
+Eşleştirilmiş tarayıcılar `umay browser list` (ve Ayarlar, Tarayıcılar) ile
+görülür; `umay browser remove <id>` birini kaldırır, `umay browser uninstall`
+ise ikinci adımı geri alır. Flatpak ya da Snap paketi olarak kurulan
+tarayıcılar henüz desteklenmiyor.
+
+## Bağlantılar
 
 - Güvenlik ve zafiyet bildirimi: [SECURITY.md](SECURITY.md)
 - Tehdit modeli: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
